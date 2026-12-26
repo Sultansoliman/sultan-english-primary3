@@ -133,7 +133,8 @@ function refresh() {
     box.textContent = `النطاق ده فيه ${arn(p)} سؤال. الامتحان هيكون ${arn(n)} سؤال.`;
   }
   $('start').disabled = false;
-  $('start').textContent = n === p && want >= p ? `ابدأ الامتحان — كل ${arn(p)} سؤال` : `ابدأ الامتحان — ${arn(n)} سؤال`;
+  const label = n === 1 ? 'سؤال واحد' : `${arn(n)} سؤال`;
+  $('start').textContent = n === p && want >= p ? `ابدأ الامتحان — كل ${label}` : `ابدأ الامتحان — ${label}`;
 }
 
 // ---------- picker wiring ----------
