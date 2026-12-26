@@ -134,7 +134,7 @@ function refresh() {
   }
   $('start').disabled = false;
   const label = n === 1 ? 'سؤال واحد' : `${arn(n)} سؤال`;
-  $('start').textContent = n === p && want >= p ? `ابدأ الامتحان — كل ${label}` : `ابدأ الامتحان — ${label}`;
+  $('start').textContent = (n > 1 && n === p && want >= p) ? `ابدأ الامتحان — كل ${label}` : `ابدأ الامتحان — ${label}`;
 }
 
 // ---------- picker wiring ----------
