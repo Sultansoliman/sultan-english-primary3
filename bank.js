@@ -109,7 +109,6 @@ function init() {
         list.appendChild(b);
       });
       host.appendChild(list);
-      btnReveal.hidden = true;
     }
 
     if (q.type === 'answer' || q.type === 'rewrite') {
@@ -342,7 +341,7 @@ function init() {
     fb.innerHTML = '';
     fb.appendChild(el('div', 'fbtitle', ok ? 'إجابة صح ✓' : 'الإجابة مش صح ✗'));
     fb.appendChild(el('div', 'fbreason', q.why_ar));
-    if (q.type !== 'choose' && q.type !== 'write') {
+    if (q.type !== 'write') {
       const ansBox = el('div', 'fbans');
       ansBox.appendChild(el('b', null, 'الإجابة: '));
       ansBox.appendChild(el('span', 'ltr', answerText(q)));
