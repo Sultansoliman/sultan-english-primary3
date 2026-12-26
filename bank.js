@@ -149,29 +149,24 @@ function init() {
     }
 
     if (q.type === 'missing_letter') {
+      // One slot per letter of the word: every '_' in the pattern is one removed letter.
       const box = el('div', 'pattern');
-      const runs = [];
+      state.gaps = [];
       q.pattern.split('').forEach(ch => {
         if (ch === '_') {
-          if (!runs.length || runs[runs.length - 1].kind !== 'gap') runs.push({ kind: 'gap', n: 1 });
-          else runs[runs.length - 1].n++;
-        } else {
-          runs.push({ kind: 'ch', ch });
-        }
-      });
-      state.gaps = [];
-      runs.forEach(r => {
-        if (r.kind === 'ch') box.appendChild(el('span', 'pch', r.ch));
-        else {
           const inp = el('input', 'pgap');
           inp.type = 'text';
           inp.dir = 'ltr';
-          inp.maxLength = r.n;
-          inp.size = Math.max(2, r.n + 1);
+          inp.maxLength = 1;
+          inp.size = 1;
           inp.autocapitalize = 'off';
+          inp.autocorrect = 'off';
           inp.spellcheck = false;
+          inp.setAttribute('aria-label', 'حرف ناقص');
           state.gaps.push(inp);
           box.appendChild(inp);
+        } else {
+          box.appendChild(el('span', 'pch', ch));
         }
       });
       host.appendChild(box);
