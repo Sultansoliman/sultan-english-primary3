@@ -1,0 +1,673 @@
+// Custom exam: pick a scope, draw questions from the bank, grade at the end.
+// Static page. No accounts, no storage, no network beyond loading exam-data.json.
+const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const arn = n => String(n).replace(/\d/g, d => AR[+d]);
+const norm = s => String(s || '').toLowerCase().replace(/[.,!?;:"'’‘“”()]/g, ' ').replace(/\s+/g, ' ').trim();
+const tidy = s => String(s || '').replace(/\s+/g, ' ').trim();
+const letters = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function ltr(text) {
+  const b = document.createElement('bdi');
+  b.dir = 'ltr';
+  b.style.unicodeBidi = 'isolate';
+  b.textContent = text;
+  return b;
+}
+
+const TYPE_AR = {
+  choose: 'اختار', answer: 'إجابة قصيرة', write: 'اكتب', missing_letter: 'حروف ناقصة',
+  rearrange_letters: 'رتّب الحروف', order: 'رتّب الجملة', match: 'وصّل',
+  rewrite: 'ترقيم وحروف كبيرة', dialogue: 'كمّل المحادثة'
+};
+
+// ---------- grading (same rules as the practice pages) ----------
+function checkAnswer(q, user) {
+  const u = norm(user);
+  if (!u) return false;
+  const pool = [q.answer, ...(q.accept || [])].map(norm).filter(Boolean);
+  return pool.some(a => u === a || u.includes(a));
+}
+function checkRewrite(q, user, i) {
+  const want = tidy(q.answer[i] || '');
+  const got = tidy(user);
+  if (!got) return false;
+  return got === want || (got.replace(/\.$/, '') === want.replace(/\.$/, '') && got.endsWith('.'));
+}
+function checkMissing(q, gaps) {
+  const want = q.answer.split('').filter((ch, i) => q.pattern[i] === '_').join('');
+  return letters((gaps || []).join('')) === want.toLowerCase();
+}
+function checkRearrange(q, user) { return letters(user) === letters(q.answer); }
+function checkOrder(q, seq) { return !!seq && seq.length === q.answer.length && seq.every((v, i) => v === q.answer[i]); }
+function checkMatch(q, pairs) {
+  if (!pairs || pairs.length !== q.pairs.length) return false;
+  return pairs.every(([l, r]) => q.pairs.some(([pl, pr]) => pl === l && pr === r));
+}
+function checkDialogue(q, picks) {
+  const t = q.turns.filter(x => x.options);
+  return !!picks && picks.length === t.length && t.every((x, i) => picks[i] === x.answer);
+}
+const MANUAL = new Set(['write']);
+
+// ---------- state ----------
+const S = {
+  data: null, mode: 'unit', unit: 1, lessons: new Set(),
+  from: 5, to: 117, skill: '', want: 10, all: false,
+  list: [], i: 0, answers: [], scopeText: '', lastScope: null
+};
+
+const $ = id => document.getElementById(id);
+const views = { pick: $('pickView'), exam: $('examView'), result: $('resultView') };
+function showView(name) {
+  Object.entries(views).forEach(([k, v]) => { v.hidden = k !== name; });
+  window.scrollTo({ top: 0 });
+}
+
+// ---------- scope ----------
+function lessonById(id) { return S.data.lessons.find(l => l.id === id); }
+function unitById(n) { return S.data.units.find(u => u.n === n); }
+function skillById(id) { return S.data.skills.find(s => s.id === id); }
+
+function pool() {
+  if (!S.data) return [];
+  const qs = S.data.questions;
+  if (S.mode === 'unit') return qs.filter(q => q.unit === S.unit);
+  if (S.mode === 'lessons') return qs.filter(q => S.lessons.has(q.lesson));
+  if (S.mode === 'pages') return qs.filter(q => q.page >= S.from && q.page <= S.to);
+  if (S.mode === 'skill') return qs.filter(q => q.skill === S.skill);
+  return [];
+}
+
+function scopeText() {
+  if (!S.data) return '';
+  if (S.mode === 'unit') {
+    const u = unitById(S.unit);
+    return `الوحدة ${arn(S.unit)} — ${u ? u.title : ''}`;
+  }
+  if (S.mode === 'lessons') {
+    const ids = [...S.lessons];
+    if (!ids.length) return 'دروس مختارة: مفيش دروس مختارة';
+    const names = ids.map(id => { const l = lessonById(id); return l ? `الدرس ${arn(l.n)}` : id; });
+    const head = ids.length <= 4 ? names.join(' · ') : `${names.slice(0, 3).join(' · ')} و${arn(ids.length - 3)} كمان`;
+    return `دروس مختارة (${arn(ids.length)}): ${head}`;
+  }
+  if (S.mode === 'pages') return `صفحات الكتاب ${arn(S.from)}–${arn(S.to)}`;
+  if (S.mode === 'skill') {
+    const s = skillById(S.skill);
+    if (!s) return 'مهارة: مفيش مهارة مختارة';
+    const l = lessonById(s.lesson);
+    return `مهارة: ${s.title_ar} — ${l ? 'الدرس ' + arn(l.n) : ''}`;
+  }
+  return '';
+}
+
+function drawCount() {
+  const p = pool().length;
+  if (S.all) return p;
+  return Math.min(S.want, p);
+}
+
+function refresh() {
+  const p = pool().length;
+  const want = S.all ? p : S.want;
+  const n = drawCount();
+  const box = $('avail');
+  box.className = 'avail';
+  if (!S.data) { box.textContent = 'بيتم تجهيز الأسئلة…'; $('start').disabled = true; return; }
+  if (p === 0) {
+    box.classList.add('warn');
+    box.textContent = 'النطاق ده مفيهوش أسئلة. غيّر النطاق أو عدد الأسئلة.';
+    $('start').disabled = true;
+    return;
+  }
+  if (want > p) {
+    box.classList.add('warn');
+    box.textContent = `النطاق ده فيه ${arn(p)} سؤال بس — أقل من ${arn(want)}. الامتحان هيكون ${arn(p)} سؤال.`;
+  } else {
+    box.textContent = `النطاق ده فيه ${arn(p)} سؤال. الامتحان هيكون ${arn(n)} سؤال.`;
+  }
+  $('start').disabled = false;
+  $('start').textContent = n === p && want >= p ? `ابدأ الامتحان — كل ${arn(p)} سؤال` : `ابدأ الامتحان — ${arn(n)} سؤال`;
+}
+
+// ---------- picker wiring ----------
+function setMode(mode) {
+  S.mode = mode;
+  [...document.querySelectorAll('#modeSeg button')].forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  ['unit', 'lessons', 'pages', 'skill'].forEach(m => { $('m-' + m).hidden = m !== mode; });
+  refresh();
+}
+
+document.getElementById('modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && b.dataset.mode) setMode(b.dataset.mode);
+});
+
+document.getElementById('unitChips').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  S.unit = +b.dataset.unit;
+  [...document.querySelectorAll('#unitChips button')].forEach(x => x.classList.toggle('on', x === b));
+  refresh();
+});
+
+document.getElementById('lessonList').addEventListener('change', e => {
+  const cb = e.target.closest('input[type=checkbox]');
+  if (!cb) return;
+  if (cb.checked) S.lessons.add(cb.value); else S.lessons.delete(cb.value);
+  const lab = cb.closest('.lrow');
+  if (lab) lab.classList.toggle('on', cb.checked);
+  refresh();
+});
+
+document.getElementById('lessonsAll').addEventListener('click', () => {
+  const boxes = [...document.querySelectorAll('#lessonList input[type=checkbox]')];
+  const allOn = boxes.every(b => b.checked);
+  boxes.forEach(b => {
+    b.checked = !allOn;
+    if (b.checked) S.lessons.add(b.value); else S.lessons.delete(b.value);
+    const lab = b.closest('.lrow');
+    if (lab) lab.classList.toggle('on', b.checked);
+  });
+  refresh();
+});
+
+['fromPage', 'toPage'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    let a = parseInt($('fromPage').value, 10), b = parseInt($('toPage').value, 10);
+    if (isNaN(a)) a = 1; if (isNaN(b)) b = 120;
+    S.from = Math.max(1, Math.min(120, a));
+    S.to = Math.max(1, Math.min(120, b));
+    refresh();
+  });
+});
+
+$('skillSel').addEventListener('change', () => { S.skill = $('skillSel').value; refresh(); });
+
+$('countChips').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  [...document.querySelectorAll('#countChips button')].forEach(x => x.classList.toggle('on', x === b));
+  if (b.dataset.all) { S.all = true; }
+  else { S.all = false; S.want = +b.dataset.n; $('countIn').value = S.want; }
+  refresh();
+});
+
+$('countIn').addEventListener('input', () => {
+  const n = parseInt($('countIn').value, 10);
+  if (!isNaN(n) && n > 0) { S.want = n; S.all = false; [...document.querySelectorAll('#countChips button')].forEach(x => x.classList.remove('on')); }
+  refresh();
+});
+
+// ---------- draw ----------
+function shuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+$('start').addEventListener('click', () => {
+  const p = pool();
+  if (!p.length) return;
+  const n = drawCount();
+  S.list = shuffle(p).slice(0, n);
+  S.answers = new Array(S.list.length).fill(null);
+  S.i = 0;
+  S.scopeText = scopeText();
+  S.lastScope = { mode: S.mode, unit: S.unit, lessons: new Set(S.lessons), from: S.from, to: S.to, skill: S.skill, want: S.want, all: S.all };
+  $('exScope').textContent = S.scopeText;
+  showView('exam');
+  renderQ();
+});
+
+// ---------- exam rendering ----------
+const host = $('qhost');
+const barCount = $('qcount');
+const barFill = $('qprogfill');
+
+function head(q) {
+  const box = el('div', 'qhead');
+  box.appendChild(el('div', 'qinstr', q.instr_ar || TYPE_AR[q.type] || ''));
+  if (q.instr) {
+    const en = el('div', 'qinstr-en', q.instr);
+    box.appendChild(en);
+  }
+  const meta = el('div', 'qmeta');
+  meta.appendChild(el('span', 'qpage', 'ص ' + arn(q.page)));
+  meta.appendChild(el('span', 'qtype', TYPE_AR[q.type] || q.type));
+  box.appendChild(meta);
+  return box;
+}
+
+function renderQ() {
+  const q = S.list[S.i];
+  const a = S.answers[S.i];
+  host.innerHTML = '';
+  barCount.innerHTML = 'سؤال <b class="num">' + arn(S.i + 1) + '</b> من <b class="num">' + arn(S.list.length) + '</b>';
+  barFill.style.width = Math.round(((S.i + 1) / S.list.length) * 100) + '%';
+  $('next').textContent = S.i === S.list.length - 1 ? 'سلّم الامتحان' : 'السؤال اللي بعده';
+  host.appendChild(head(q));
+
+  if (q.type === 'choose') {
+    host.appendChild(el('div', 'qstem', q.q));
+    const list = el('div', 'opts');
+    q.options.forEach((opt, idx) => {
+      const b = el('button', 'opt' + (a === idx ? ' sel' : ''));
+      b.type = 'button';
+      b.appendChild(el('span', 'letter', String.fromCharCode(65 + idx)));
+      b.appendChild(el('span', 'otext', opt));
+      b.addEventListener('click', () => { S.answers[S.i] = idx; renderQ(); });
+      list.appendChild(b);
+    });
+    host.appendChild(list);
+    return;
+  }
+
+  if (q.type === 'answer' || q.type === 'rewrite') {
+    if (q.q) host.appendChild(el('div', 'qstem', q.q));
+    const lines = q.type === 'rewrite' ? q.lines : [null];
+    lines.forEach((line, li) => {
+      if (line) host.appendChild(el('div', 'qline', line));
+      const inp = el('input', 'qinput');
+      inp.type = 'text';
+      inp.dir = 'ltr';
+      inp.autocapitalize = 'off';
+      inp.autocorrect = 'off';
+      inp.spellcheck = false;
+      inp.placeholder = 'اكتب إجابتك بالإنجليزي هنا';
+      if (q.type === 'answer') inp.value = a || '';
+      else inp.value = (a && a[li]) || '';
+      inp.addEventListener('input', () => {
+        if (q.type === 'answer') S.answers[S.i] = inp.value;
+        else {
+          const cur = Array.isArray(S.answers[S.i]) ? S.answers[S.i].slice() : [];
+          cur[li] = inp.value;
+          S.answers[S.i] = cur;
+        }
+      });
+      host.appendChild(inp);
+    });
+    return;
+  }
+
+  if (q.type === 'write') {
+    host.appendChild(el('div', 'qstem', q.q));
+    const ta = el('textarea', 'qinput qtext');
+    ta.rows = 3;
+    ta.dir = 'ltr';
+    ta.placeholder = 'اكتب جملتك هنا';
+    ta.value = a || '';
+    ta.addEventListener('input', () => { S.answers[S.i] = ta.value; });
+    host.appendChild(ta);
+    host.appendChild(el('div', 'qhint', 'سؤال كتابة: بيتصحح من المدرّس، ومش داخل في نتيجة الاختيار.')); 
+    return;
+  }
+
+  if (q.type === 'missing_letter') {
+    const box = el('div', 'pattern');
+    let gi = 0;
+    q.pattern.split('').forEach(ch => {
+      if (ch === '_') {
+        const inp = el('input', 'pgap');
+        inp.type = 'text';
+        inp.dir = 'ltr';
+        inp.maxLength = 1;
+        inp.size = 1;
+        inp.autocapitalize = 'off';
+        inp.autocorrect = 'off';
+        inp.spellcheck = false;
+        inp.value = (a && a[gi]) || '';
+        const idx = gi++;
+        inp.addEventListener('input', () => {
+          const cur = Array.isArray(S.answers[S.i]) ? S.answers[S.i].slice() : [];
+          cur[idx] = inp.value;
+          S.answers[S.i] = cur;
+        });
+        box.appendChild(inp);
+      } else {
+        box.appendChild(el('span', 'pch', ch));
+      }
+    });
+    host.appendChild(box);
+    host.appendChild(el('div', 'qhint', 'الكلمة فيها ' + arn(q.answer.length) + ' حروف. كمّل الحروف الناقصة.'));
+    return;
+  }
+
+  if (q.type === 'rearrange_letters') {
+    const box = el('div', 'tiles');
+    q.scrambled.split('').forEach(ch => box.appendChild(el('span', 'tile', ch)));
+    host.appendChild(box);
+    const inp = el('input', 'qinput');
+    inp.type = 'text';
+    inp.dir = 'ltr';
+    inp.placeholder = 'اكتب الكلمة';
+    inp.autocapitalize = 'off';
+    inp.spellcheck = false;
+    inp.value = a || '';
+    inp.addEventListener('input', () => { S.answers[S.i] = inp.value; });
+    host.appendChild(inp);
+    return;
+  }
+
+  if (q.type === 'order') {
+    const seq = Array.isArray(a) ? a.slice() : [];
+    const poolBox = el('div', 'ordpool');
+    const seqBox = el('div', 'ordseq');
+    const redraw = () => {
+      seqBox.innerHTML = '';
+      if (!seq.length) seqBox.appendChild(el('div', 'qhint', 'دوس على الجملة بالترتيب الصح.'));
+      seq.forEach((idx, pos) => {
+        const b = el('button', 'orditem picked');
+        b.type = 'button';
+        b.appendChild(el('span', 'num', arn(pos + 1)));
+        b.appendChild(el('span', 'otext', q.lines[idx]));
+        b.addEventListener('click', () => {
+          const cur = seq.filter(v => v !== idx);
+          S.answers[S.i] = cur;
+          renderQ();
+        });
+        seqBox.appendChild(b);
+      });
+    };
+    q.lines.forEach((line, idx) => {
+      const b = el('button', 'orditem' + (seq.includes(idx) ? ' gone' : ''));
+      b.type = 'button';
+      b.appendChild(el('span', 'otext', line));
+      b.addEventListener('click', () => {
+        if (seq.includes(idx)) return;
+        S.answers[S.i] = [...seq, idx];
+        renderQ();
+      });
+      poolBox.appendChild(b);
+    });
+    host.appendChild(el('div', 'qhint', 'رتّب: دوس على الجملة عشان تحطها في الترتيب.'));
+    host.appendChild(seqBox);
+    host.appendChild(poolBox);
+    redraw();
+    return;
+  }
+
+  if (q.type === 'match') {
+    const pairs = Array.isArray(a) ? a.slice() : [];
+    const wrap = el('div', 'matchwrap');
+    const left = el('div', 'mcol');
+    const right = el('div', 'mcol');
+    const pairsBox = el('div', 'pairs');
+    let selL = null;
+    let order = q.pairs.map((p, idx) => idx);
+    order = order.concat().sort((x, y) => ((x * 7 + 3) % 5) - ((y * 7 + 3) % 5) || x - y);
+    const redraw = () => {
+      left.innerHTML = ''; right.innerHTML = ''; pairsBox.innerHTML = '';
+      q.pairs.forEach(([l]) => {
+        const used = pairs.some(p => p[0] === l);
+        const b = el('button', 'mitem' + (used ? ' gone' : '') + (selL === l ? ' sel' : ''), l);
+        b.type = 'button';
+        b.addEventListener('click', () => { if (used) return; selL = selL === l ? null : l; redraw(); });
+        left.appendChild(b);
+      });
+      order.forEach(idx => {
+        const r = q.pairs[idx][1];
+        const used = pairs.some(p => p[1] === r);
+        const b = el('button', 'mitem' + (used ? ' gone' : ''), r);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          if (used || !selL) return;
+          S.answers[S.i] = [...pairs, [selL, r]];
+          selL = null;
+          renderQ();
+        });
+        right.appendChild(b);
+      });
+      if (!pairs.length) pairsBox.appendChild(el('div', 'qhint', 'دوس على الكلمة وبعدين على معناها.'));
+      pairs.forEach((p, pi) => {
+        const b = el('button', 'pair');
+        b.type = 'button';
+        b.appendChild(el('span', 'pl', p[0]));
+        b.appendChild(el('span', 'parrow', '↔'));
+        b.appendChild(el('span', 'pr', p[1]));
+        b.addEventListener('click', () => {
+          const cur = pairs.slice();
+          cur.splice(pi, 1);
+          S.answers[S.i] = cur;
+          renderQ();
+        });
+        pairsBox.appendChild(b);
+      });
+    };
+    wrap.appendChild(left); wrap.appendChild(right);
+    host.appendChild(el('div', 'qhint', 'وصّل الكلمة بمعناها: دوس على الكلمة وبعدين على معناها اللي قصادها.'));
+    host.appendChild(wrap);
+    host.appendChild(el('div', 'qhint2', 'الجوزات اللي وصّلتها:'));
+    host.appendChild(pairsBox);
+    redraw();
+    return;
+  }
+
+  if (q.type === 'dialogue') {
+    const picks = Array.isArray(a) ? a.slice() : [];
+    const box = el('div', 'dlg');
+    let pi = 0;
+    q.turns.forEach(t => {
+      const row = el('div', 'row');
+      row.appendChild(el('span', 'who', t.who + ':'));
+      const say = el('span', 'say');
+      if (!t.options) say.textContent = t.say;
+      else {
+        const parts = t.say.split('______');
+        say.appendChild(document.createTextNode(parts[0]));
+        const sel = document.createElement('select');
+        sel.className = 'qsel';
+        const ph = document.createElement('option');
+        ph.value = ''; ph.textContent = '— اختار —';
+        sel.appendChild(ph);
+        t.options.forEach((o, oi) => {
+          const op = document.createElement('option');
+          op.value = String(oi); op.textContent = o;
+          sel.appendChild(op);
+        });
+        if (picks[pi] !== undefined && picks[pi] !== null) sel.value = String(picks[pi]);
+        const idx = pi++;
+        sel.addEventListener('change', () => {
+          const cur = Array.isArray(S.answers[S.i]) ? S.answers[S.i].slice() : [];
+          cur[idx] = sel.value === '' ? null : +sel.value;
+          S.answers[S.i] = cur;
+        });
+        say.appendChild(sel);
+        say.appendChild(document.createTextNode(parts[1] || ''));
+      }
+      row.appendChild(say);
+      box.appendChild(row);
+    });
+    host.appendChild(box);
+    return;
+  }
+}
+
+$('next').addEventListener('click', () => {
+  if (S.i + 1 < S.list.length) { S.i++; renderQ(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else finish();
+});
+
+// ---------- grading + result sheet ----------
+function gradeOne(q, a) {
+  if (MANUAL.has(q.type)) return null;
+  if (q.type === 'choose') return a === q.answer;
+  if (q.type === 'answer') return checkAnswer(q, a);
+  if (q.type === 'rewrite') return !!a && q.answer.every((_, i) => checkRewrite(q, (a || [])[i] || '', i));
+  if (q.type === 'missing_letter') return checkMissing(q, a);
+  if (q.type === 'rearrange_letters') return checkRearrange(q, a);
+  if (q.type === 'order') return checkOrder(q, a);
+  if (q.type === 'match') return checkMatch(q, a);
+  if (q.type === 'dialogue') return checkDialogue(q, a);
+  return null;
+}
+
+function correctText(q) {
+  if (q.type === 'choose') return q.options[q.answer];
+  if (q.type === 'answer') return q.answer;
+  if (q.type === 'rewrite') return q.answer.join(' · ');
+  if (q.type === 'missing_letter') return q.answer;
+  if (q.type === 'rearrange_letters') return q.answer;
+  if (q.type === 'order') return q.answer.map(i => q.lines[i]).join(' · ');
+  if (q.type === 'match') return q.pairs.map(p => p[0] + ' = ' + p[1]).join(' · ');
+  if (q.type === 'dialogue') return q.turns.filter(t => t.options).map(t => t.options[t.answer]).join(' · ');
+  if (q.type === 'write') return (q.model || []).join(' · ');
+  return '';
+}
+
+function givenText(q, a) {
+  if (a === null || a === undefined) return '';
+  if (q.type === 'choose') return typeof a === 'number' ? q.options[a] : '';
+  if (q.type === 'missing_letter') {
+    let gi = 0;
+    return q.pattern.split('').map(ch => ch === '_' ? ((a[gi++] || '') || '·') : ch).join('');
+  }
+  if (q.type === 'rewrite') return (a || []).filter(Boolean).join(' · ');
+  if (q.type === 'order') return (a || []).map(i => q.lines[i]).join(' · ');
+  if (q.type === 'match') return (a || []).map(p => p[0] + ' = ' + p[1]).join(' · ');
+  if (q.type === 'dialogue') {
+    const t = q.turns.filter(x => x.options);
+    return t.map((x, i) => (a[i] === null || a[i] === undefined) ? '—' : x.options[a[i]]).join(' · ');
+  }
+  return String(a);
+}
+
+function skillTitle(id) {
+  const s = S.data.skills.find(x => x.id === id);
+  return s ? s.title_ar : id;
+}
+
+function finish() {
+  const rows = S.list.map((q, i) => ({ q, a: S.answers[i], ok: gradeOne(q, S.answers[i]) }));
+  const auto = rows.filter(r => r.ok !== null);
+  const correct = auto.filter(r => r.ok === true).length;
+  const manual = rows.length - auto.length;
+  const pct = auto.length ? Math.round(correct * 100 / auto.length) : 0;
+
+  const bySkill = new Map();
+  rows.forEach(r => {
+    if (r.ok === null) return;
+    const k = r.q.skill;
+    if (!bySkill.has(k)) bySkill.set(k, { ok: 0, total: 0 });
+    const s = bySkill.get(k);
+    s.total++;
+    if (r.ok) s.ok++;
+  });
+
+  const res = $('resultView');
+  res.innerHTML = '';
+  const top = el('div', 'top');
+  top.appendChild(el('div', 'crumb', 'امتحان مخصص'));
+  const h1 = el('h1', 'h1x', 'نتيجة الامتحان');
+  top.appendChild(h1);
+  top.appendChild(el('div', 'sub', S.scopeText));
+  const pill = el('div', 'pill');
+  pill.appendChild(el('span', 'pf', `${arn(correct)} من ${arn(auto.length)} صح · ${arn(pct)}٪`));
+  if (manual) {
+    pill.appendChild(el('span', 'psep'));
+    pill.appendChild(el('span', 'pf', `${arn(manual)} سؤال كتابة بيتصحح من المدرّس`));
+  }
+  top.appendChild(pill);
+  res.appendChild(top);
+
+  const body = el('div', 'body');
+
+  if (bySkill.size > 1) {
+    const card = el('div', 'card');
+    card.appendChild(el('div', 'k', 'النتيجة بالمهارة'));
+    const tb = el('table');
+    const hr = el('tr');
+    ['المهارة', 'صح', 'من'].forEach(t => hr.appendChild(el('th', null, t)));
+    tb.appendChild(hr);
+    [...bySkill.entries()].sort((x, y) => (x[1].ok / x[1].total) - (y[1].ok / y[1].total)).forEach(([id, v]) => {
+      const tr = el('tr');
+      const td1 = el('td', null, skillTitle(id));
+      td1.style.fontSize = '12.5px';
+      tr.appendChild(td1);
+      tr.appendChild(el('td', 'c', arn(v.ok)));
+      tr.appendChild(el('td', 'c', arn(v.total)));
+      tb.appendChild(tr);
+    });
+    card.appendChild(tb);
+    body.appendChild(card);
+  }
+
+  const card = el('div', 'card');
+  card.appendChild(el('div', 'k', 'كل سؤال — إجابتك والإجابة الصح'));
+  rows.forEach((r, i) => {
+    const box = el('div', 'rrow' + (r.ok === null ? ' manual' : r.ok ? ' ok' : ' bad'));
+    const h = el('div', 'rh');
+    h.appendChild(el('span', 'rn', arn(i + 1)));
+    h.appendChild(el('span', 'rskill', skillTitle(r.q.skill)));
+    h.appendChild(el('span', 'rmark', r.ok === null ? 'تصحيح يدوي' : r.ok ? '✓' : '✗'));
+    box.appendChild(h);
+    const qline = el('div', 'rq');
+    qline.appendChild(ltr(r.q.q || (r.q.type === 'missing_letter' ? r.q.pattern : r.q.type === 'order' ? r.q.lines.join(' / ') : r.q.type === 'match' ? r.q.pairs.map(p => p[0]).join(' / ') : '')));
+    box.appendChild(qline);
+    const given = el('div', 'ra');
+    given.appendChild(document.createTextNode('إجابتك: '));
+    const gv = givenText(r.q, r.a);
+    if (gv) given.appendChild(ltr(gv)); else given.appendChild(el('span', 'empty', 'ماجاوبتش'));
+    box.appendChild(given);
+    const right = el('div', 'rc');
+    right.appendChild(document.createTextNode('الصح: '));
+    right.appendChild(ltr(correctText(r.q)));
+    box.appendChild(right);
+    card.appendChild(box);
+  });
+  body.appendChild(card);
+
+  const nav = el('div', 'qnav');
+  const again = el('button', null, 'امتحان جديد بنفس النطاق');
+  again.type = 'button';
+  again.addEventListener('click', () => {
+    const p = pool();
+    if (!p.length) { showView('pick'); return; }
+    S.list = shuffle(p).slice(0, drawCount());
+    S.answers = new Array(S.list.length).fill(null);
+    S.i = 0;
+    S.scopeText = scopeText();
+    $('exScope').textContent = S.scopeText;
+    showView('exam');
+    renderQ();
+  });
+  const back = el('button', 'ghost', 'غيّر النطاق');
+  back.type = 'button';
+  back.addEventListener('click', () => { showView('pick'); refresh(); });
+  nav.appendChild(again); nav.appendChild(back);
+  body.appendChild(nav);
+  body.appendChild(el('div', 'foot', 'الامتحان ده اتولّد من بنك الأسئلة على منهج كتاب الوزارة. مفيش حاجة بتتسجل: تقفل الصفحة وتعمل امتحان جديد من الأول.'));
+  res.appendChild(body);
+  showView('result');
+}
+
+// ---------- boot ----------
+fetch('exam-data.json')
+  .then(r => r.json())
+  .then(d => {
+    S.data = d;
+    if (d.units && d.units.length) {
+      S.unit = d.units[0].n;
+      [...document.querySelectorAll('#unitChips button')].forEach(x => x.classList.toggle('on', +x.dataset.unit === S.unit));
+    }
+    if (d.skills && d.skills.length) {
+      S.skill = d.skills[0].id;
+      $('skillSel').value = S.skill;
+    }
+    refresh();
+  })
+  .catch(() => {
+    $('avail').className = 'avail warn';
+    $('avail').textContent = 'مش عارف أحمّل أسئلة الامتحان. اتأكد من النت وحاول تاني.';
+  });
+
+refresh();
