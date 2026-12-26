@@ -51,6 +51,11 @@ function init() {
   const host = document.getElementById('qhost');
   const barCount = document.getElementById('qcount');
   const barScore = document.getElementById('qscore');
+  const barFill = document.getElementById('qprogfill');
+  const setCount = (pos, total) => {
+    barCount.innerHTML = 'سؤال <b class="num">' + arn(pos) + '</b> من <b class="num">' + arn(total) + '</b>';
+    if (barFill) barFill.style.width = Math.round((pos / total) * 100) + '%';
+  };
   const fb = document.getElementById('feedback');
   const btnCheck = document.getElementById('check');
   const btnReveal = document.getElementById('reveal');
@@ -83,7 +88,7 @@ function init() {
     btnReveal.hidden = false;
     btnNext.hidden = true;
     const q = qs[i];
-    barCount.textContent = 'سؤال ' + arn(i + 1) + ' من ' + arn(qs.length);
+    setCount(i + 1, qs.length);
     barScore.textContent = 'صح ' + arn(solved);
     host.appendChild(head(q));
     state = { q, answered: false, correct: false, reveal: revealNow };
@@ -435,7 +440,8 @@ function init() {
       btnNext.hidden = true;
       btnReveal.hidden = true;
       btnCheck.hidden = true;
-      barCount.textContent = 'خلصت';
+      barCount.innerHTML = 'خلصت الدرس <b class="num">✓</b>';
+      if (barFill) barFill.style.width = '100%';
       barScore.textContent = 'صح ' + arn(solved);
     }
   });
