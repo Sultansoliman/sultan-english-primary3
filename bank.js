@@ -1,0 +1,442 @@
+// Question bank practice page. No storage, no network: everything lives in the page.
+const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+export const arn = n => String(n).replace(/\d/g, d => AR[+d]);
+const norm = s => String(s || '').toLowerCase()
+  .replace(/[.,!?;:"'’‘“”()]/g, ' ').replace(/\s+/g, ' ').trim();
+const tidy = s => String(s || '').replace(/\s+/g, ' ').trim();
+const letters = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+
+export function checkAnswer(q, user) {
+  const u = norm(user);
+  if (!u) return false;
+  const pool = [q.answer, ...(q.accept || [])].map(norm).filter(Boolean);
+  return pool.some(a => u === a || u.includes(a));
+}
+export function checkRewrite(q, user, i) {
+  const want = tidy(q.answer[i] || '');
+  const got = tidy(user);
+  if (!got) return false;
+  return got === want || got.replace(/\.$/, '') === want.replace(/\.$/, '') && got.endsWith('.');
+}
+export function checkMissing(q, user) {
+  const want = q.answer.split('').filter((ch, i) => q.pattern[i] === '_').join('');
+  return letters(user) === want.toLowerCase();
+}
+export function checkRearrange(q, user) {
+  return letters(user) === letters(q.answer);
+}
+export function checkOrder(q, seq) {
+  return seq.length === q.answer.length && seq.every((v, i) => v === q.answer[i]);
+}
+export function checkMatch(q, pairs) {
+  if (pairs.length !== q.pairs.length) return false;
+  return pairs.every(([l, r]) => q.pairs.some(([pl, pr]) => pl === l && pr === r));
+}
+export function checkDialogue(q, picks) {
+  return q.turns.filter(t => t.options).every((t, i) => picks[i] === t.answer);
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function init() {
+  const dataNode = document.getElementById('qdata');
+  if (!dataNode) return;
+  const data = JSON.parse(dataNode.textContent);
+  const qs = data.questions || [];
+  const host = document.getElementById('qhost');
+  const barCount = document.getElementById('qcount');
+  const barScore = document.getElementById('qscore');
+  const fb = document.getElementById('feedback');
+  const btnCheck = document.getElementById('check');
+  const btnReveal = document.getElementById('reveal');
+  const btnNext = document.getElementById('next');
+  let i = 0, solved = 0, done = new Set(), state = null;
+
+  function head(q) {
+    const box = el('div', 'qhead');
+    box.appendChild(el('div', 'qinstr', q.instr_ar));
+    const en = el('div', 'qinstr-en', q.instr);
+    box.appendChild(en);
+    const meta = el('div', 'qmeta');
+    meta.appendChild(el('span', 'qpage', 'ص ' + arn(q.page)));
+    meta.appendChild(el('span', 'qtype', typeName(q.type)));
+    box.appendChild(meta);
+    return box;
+  }
+
+  function typeName(t) {
+    return ({ choose: 'اختار', answer: 'إجابة قصيرة', write: 'اكتب', missing_letter: 'حروف ناقصة',
+      rearrange_letters: 'رتّب الحروف', order: 'رتّب الجملة', match: 'وصّل', rewrite: 'ترقيم وحروف كبيرة',
+      dialogue: 'كمّل المحادثة' })[t] || t;
+  }
+
+  function showQuestion() {
+    host.innerHTML = '';
+    fb.innerHTML = '';
+    fb.className = '';
+    btnCheck.hidden = true;
+    btnReveal.hidden = false;
+    btnNext.hidden = true;
+    const q = qs[i];
+    barCount.textContent = 'سؤال ' + arn(i + 1) + ' من ' + arn(qs.length);
+    barScore.textContent = 'صح ' + arn(solved);
+    host.appendChild(head(q));
+    state = { q, answered: false, correct: false, reveal: revealNow };
+
+    if (q.type === 'choose') {
+      const stem = el('div', 'qstem', q.q);
+      host.appendChild(stem);
+      const list = el('div', 'opts');
+      q.options.forEach((opt, idx) => {
+        const b = el('button', 'opt');
+        b.type = 'button';
+        b.appendChild(el('span', 'letter', String.fromCharCode(65 + idx)));
+        b.appendChild(el('span', 'otext', opt));
+        b.addEventListener('click', () => {
+          if (state.answered) return;
+          const ok = idx === q.answer;
+          b.classList.add(ok ? 'ok' : 'bad');
+          if (!ok) {
+            list.children[q.answer].classList.add('ok');
+          }
+          finish(ok);
+        });
+        list.appendChild(b);
+      });
+      host.appendChild(list);
+      btnReveal.hidden = true;
+    }
+
+    if (q.type === 'answer' || q.type === 'rewrite') {
+      host.appendChild(el('div', 'qstem', q.q));
+      const lines = q.type === 'rewrite' ? q.lines : [null];
+      state.inputs = [];
+      lines.forEach((line, li) => {
+        if (line) host.appendChild(el('div', 'qline', line));
+        const inp = el('input', 'qinput');
+        inp.type = 'text';
+        inp.dir = 'ltr';
+        inp.autocapitalize = 'off';
+        inp.autocorrect = 'off';
+        inp.spellcheck = false;
+        inp.placeholder = 'اكتب إجابتك بالإنجليزي هنا';
+        host.appendChild(inp);
+        state.inputs.push(inp);
+      });
+      btnCheck.hidden = false;
+    }
+
+    if (q.type === 'write') {
+      host.appendChild(el('div', 'qstem', q.q));
+      const ta = el('textarea', 'qinput qtext');
+      ta.rows = 3;
+      ta.dir = 'ltr';
+      ta.placeholder = 'اكتب جملتك هنا';
+      host.appendChild(ta);
+      state.inputs = [ta];
+      btnCheck.hidden = true;
+      btnReveal.hidden = false;
+      btnReveal.textContent = 'ورّيني الإجابة النموذجية';
+    }
+
+    if (q.type === 'missing_letter') {
+      const box = el('div', 'pattern');
+      const runs = [];
+      q.pattern.split('').forEach(ch => {
+        if (ch === '_') {
+          if (!runs.length || runs[runs.length - 1].kind !== 'gap') runs.push({ kind: 'gap', n: 1 });
+          else runs[runs.length - 1].n++;
+        } else {
+          runs.push({ kind: 'ch', ch });
+        }
+      });
+      state.gaps = [];
+      runs.forEach(r => {
+        if (r.kind === 'ch') box.appendChild(el('span', 'pch', r.ch));
+        else {
+          const inp = el('input', 'pgap');
+          inp.type = 'text';
+          inp.dir = 'ltr';
+          inp.maxLength = r.n;
+          inp.size = Math.max(2, r.n + 1);
+          inp.autocapitalize = 'off';
+          inp.spellcheck = false;
+          state.gaps.push(inp);
+          box.appendChild(inp);
+        }
+      });
+      host.appendChild(box);
+      const hint = el('div', 'qhint', 'الكلمة فيها ' + arn(q.answer.length) + ' حروف. كمّل الحروف الناقصة.');
+      host.appendChild(hint);
+      btnCheck.hidden = false;
+    }
+
+    if (q.type === 'rearrange_letters') {
+      const box = el('div', 'tiles');
+      q.scrambled.split('').forEach(ch => box.appendChild(el('span', 'tile', ch)));
+      host.appendChild(box);
+      const inp = el('input', 'qinput');
+      inp.type = 'text';
+      inp.dir = 'ltr';
+      inp.placeholder = 'اكتب الكلمة';
+      inp.autocapitalize = 'off';
+      inp.spellcheck = false;
+      host.appendChild(inp);
+      state.inputs = [inp];
+      btnCheck.hidden = false;
+    }
+
+    if (q.type === 'order') {
+      const pool = el('div', 'ordpool');
+      const seqBox = el('div', 'ordseq');
+      state.seq = [];
+      state.pool = pool;
+      state.seqBox = seqBox;
+      const redraw = () => {
+        seqBox.innerHTML = '';
+        if (!state.seq.length) seqBox.appendChild(el('div', 'qhint', 'دوس على الجملة بالترتيب الصح.'));
+        state.seq.forEach((idx, pos) => {
+          const b = el('button', 'orditem picked');
+          b.type = 'button';
+          b.appendChild(el('span', 'num', arn(pos + 1)));
+          b.appendChild(el('span', 'otext', q.lines[idx]));
+          b.addEventListener('click', () => {
+            if (state.answered) return;
+            state.seq = state.seq.filter(v => v !== idx);
+            pool.children[idx].classList.remove('gone');
+            redraw();
+          });
+          seqBox.appendChild(b);
+        });
+      };
+      q.lines.forEach((line, idx) => {
+        const b = el('button', 'orditem');
+        b.type = 'button';
+        b.appendChild(el('span', 'otext', line));
+        b.addEventListener('click', () => {
+          if (state.answered || b.classList.contains('gone')) return;
+          state.seq.push(idx);
+          b.classList.add('gone');
+          redraw();
+        });
+        pool.appendChild(b);
+      });
+      host.appendChild(el('div', 'qhint', 'رتّب: دوس على الجملة عشان تحطها في الترتيب.'));
+      host.appendChild(seqBox);
+      host.appendChild(pool);
+      state.redraw = redraw;
+      redraw();
+      btnCheck.hidden = false;
+    }
+
+    if (q.type === 'match') {
+      const wrap = el('div', 'matchwrap');
+      const left = el('div', 'mcol');
+      const right = el('div', 'mcol');
+      const pairsBox = el('div', 'pairs');
+      state.pairs = [];
+      state.selL = null;
+      state.selR = null;
+      let order = q.pairs.map((p, idx) => idx);
+      order = order.concat().sort((a, b) => (a * 7 + 3) % 5 - (b * 7 + 3) % 5 || a - b);
+      const redraw = () => {
+        left.innerHTML = ''; right.innerHTML = ''; pairsBox.innerHTML = '';
+        q.pairs.forEach(([l], idx) => {
+          const used = state.pairs.some(p => p[0] === l);
+          const b = el('button', 'mitem' + (used ? ' gone' : '') + (state.selL === l ? ' sel' : ''), l);
+          b.type = 'button';
+          b.addEventListener('click', () => {
+            if (state.answered || used) return;
+            state.selL = state.selL === l ? null : l;
+            redraw();
+          });
+          left.appendChild(b);
+        });
+        order.forEach(idx => {
+          const [, r] = q.pairs[idx];
+          const used = state.pairs.some(p => p[1] === r);
+          const b = el('button', 'mitem' + (used ? ' gone' : '') + (state.selR === r ? ' sel' : ''), r);
+          b.type = 'button';
+          b.addEventListener('click', () => {
+            if (state.answered || used) return;
+            if (!state.selL) { state.selR = r; redraw(); return; }
+            state.pairs.push([state.selL, r]);
+            state.selL = null; state.selR = null;
+            redraw();
+          });
+          right.appendChild(b);
+        });
+        if (!state.pairs.length) pairsBox.appendChild(el('div', 'qhint', 'دوس على الكلمة وبعدين على معناها.'));
+        state.pairs.forEach((p, pi) => {
+          const b = el('button', 'pair');
+          b.type = 'button';
+          b.appendChild(el('span', 'pl', p[0]));
+          b.appendChild(el('span', 'parrow', '↔'));
+          b.appendChild(el('span', 'pr', p[1]));
+          b.addEventListener('click', () => {
+            if (state.answered) return;
+            state.pairs.splice(pi, 1);
+            redraw();
+          });
+          pairsBox.appendChild(b);
+        });
+      };
+      state.redraw = redraw;
+      wrap.appendChild(left); wrap.appendChild(right);
+      host.appendChild(el('div', 'qhint', 'وصّل الكلمة بمعناها: دوس على الكلمة في الشمال وبعدين على المعنى في اليمين.'));
+      host.appendChild(wrap);
+      host.appendChild(el('div', 'qhint2', 'الجوزات اللي وصّلتها:'));
+      host.appendChild(pairsBox);
+      redraw();
+      btnCheck.hidden = false;
+    }
+
+    if (q.type === 'dialogue') {
+      const box = el('div', 'dlg');
+      state.picks = [];
+      q.turns.forEach(t => {
+        const row = el('div', 'row');
+        row.appendChild(el('span', 'who', t.who + ':'));
+        const say = el('span', 'say');
+        if (!t.options) {
+          say.textContent = t.say;
+        } else {
+          const parts = t.say.split('______');
+          say.appendChild(document.createTextNode(parts[0]));
+          const sel = document.createElement('select');
+          sel.className = 'qsel';
+          const ph = document.createElement('option');
+          ph.value = ''; ph.textContent = '— اختار —';
+          sel.appendChild(ph);
+          t.options.forEach((o, oi) => {
+            const op = document.createElement('option');
+            op.value = String(oi); op.textContent = o;
+            sel.appendChild(op);
+          });
+          state.picks.push(sel);
+          say.appendChild(sel);
+          say.appendChild(document.createTextNode(parts[1] || ''));
+        }
+        row.appendChild(say);
+        box.appendChild(row);
+      });
+      host.appendChild(box);
+      btnCheck.hidden = false;
+    }
+
+    btnReveal.textContent = q.type === 'write' ? 'ورّيني الإجابة النموذجية' : 'ورّيني الإجابة';
+  }
+
+  function finish(ok) {
+    const q = state.q;
+    state.answered = true;
+    state.correct = ok;
+    if (ok && !done.has(q.id)) { solved++; done.add(q.id); }
+    barScore.textContent = 'صح ' + arn(solved);
+    fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = '';
+    fb.appendChild(el('div', 'fbtitle', ok ? 'إجابة صح ✓' : 'الإجابة مش صح ✗'));
+    fb.appendChild(el('div', 'fbreason', q.why_ar));
+    if (q.type !== 'choose' && q.type !== 'write') {
+      const ansBox = el('div', 'fbans');
+      ansBox.appendChild(el('b', null, 'الإجابة: '));
+      ansBox.appendChild(el('span', 'ltr', answerText(q)));
+      fb.appendChild(ansBox);
+    }
+    btnCheck.hidden = true;
+    btnReveal.hidden = true;
+    btnNext.hidden = false;
+    btnNext.focus({ preventScroll: true });
+  }
+
+  function answerText(q) {
+    if (q.type === 'answer') return q.answer;
+    if (q.type === 'rewrite') return q.answer.join('  ·  ');
+    if (q.type === 'missing_letter') return q.answer;
+    if (q.type === 'rearrange_letters') return q.answer;
+    if (q.type === 'order') return q.answer.map(i => q.lines[i]).join('  ·  ');
+    if (q.type === 'match') return q.pairs.map(p => p[0] + ' = ' + p[1]).join('  ·  ');
+    if (q.type === 'dialogue') return q.turns.filter(t => t.options).map(t => t.options[t.answer]).join(' · ');
+    return '';
+  }
+
+  function revealNow() {
+    const q = state.q;
+    if (q.type === 'write') {
+      const box = el('div', 'fb good');
+      box.appendChild(el('div', 'fbtitle', 'إجابة نموذجية'));
+      q.model.forEach(m => box.appendChild(el('div', 'ltr model', m)));
+      const ul = el('ul', 'checklist');
+      q.check.forEach(c => ul.appendChild(el('li', null, c)));
+      box.appendChild(el('div', 'qhinline', 'اتأكد إن إجابتك فيها:'));
+      box.appendChild(ul);
+      const self = el('div', 'selfmark');
+      const b1 = el('button', 'opt ok-btn', 'كتبتها صح ✓');
+      const b2 = el('button', 'opt bad-btn', 'لسه محتاج تمرين');
+      b1.type = 'button'; b2.type = 'button';
+      b1.addEventListener('click', () => { state.answered = true; finish(true); });
+      b2.addEventListener('click', () => { state.answered = true; finish(false); });
+      self.appendChild(b1); self.appendChild(b2);
+      box.appendChild(self);
+      fb.className = '';
+      fb.innerHTML = '';
+      fb.appendChild(box);
+      btnReveal.hidden = true;
+      btnNext.hidden = false;
+      return;
+    }
+    state.answered = true;
+    fb.className = 'fb neutral';
+    fb.innerHTML = '';
+    fb.appendChild(el('div', 'fbtitle', 'الإجابة'));
+    const ansBox = el('div', 'fbans');
+    ansBox.appendChild(el('span', 'ltr', answerText(q)));
+    fb.appendChild(ansBox);
+    fb.appendChild(el('div', 'fbreason', q.why_ar));
+    btnReveal.hidden = true;
+    btnNext.hidden = false;
+  }
+
+  function doCheck() {
+    const q = state.q;
+    let ok = false;
+    if (q.type === 'answer') ok = checkAnswer(q, state.inputs[0].value);
+    else if (q.type === 'rewrite') ok = state.inputs.every((inp, idx) => checkRewrite(q, inp.value, idx));
+    else if (q.type === 'missing_letter') ok = checkMissing(q, state.gaps.map(g => g.value).join(''));
+    else if (q.type === 'rearrange_letters') ok = checkRearrange(q, state.inputs[0].value);
+    else if (q.type === 'order') ok = checkOrder(q, state.seq);
+    else if (q.type === 'match') ok = checkMatch(q, state.pairs);
+    else if (q.type === 'dialogue') ok = checkDialogue(q, state.picks.map(s => s.value === '' ? -1 : +s.value));
+    finish(ok);
+  }
+
+  btnCheck.addEventListener('click', doCheck);
+  btnReveal.addEventListener('click', () => revealNow());
+  btnNext.addEventListener('click', () => {
+    if (i + 1 < qs.length) { i++; showQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    else {
+      host.innerHTML = '';
+      fb.className = 'fb good';
+      fb.innerHTML = '';
+      fb.appendChild(el('div', 'fbtitle', 'خلصت الدرس كله 🎉'));
+      fb.appendChild(el('div', 'fbreason', 'جاوبت ' + arn(solved) + ' صح من ' + arn(qs.length) + ' سؤال.'));
+      const again = el('button', 'opt ok-btn', 'ابدأ من الأول');
+      again.type = 'button';
+      again.addEventListener('click', () => { i = 0; solved = 0; done = new Set(); showQuestion(); });
+      fb.appendChild(again);
+      btnNext.hidden = true;
+      btnReveal.hidden = true;
+      btnCheck.hidden = true;
+      barCount.textContent = 'خلصت';
+      barScore.textContent = 'صح ' + arn(solved);
+    }
+  });
+  showQuestion();
+}
+
+if (typeof document !== 'undefined') init();
