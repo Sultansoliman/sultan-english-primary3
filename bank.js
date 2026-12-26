@@ -112,7 +112,7 @@ function init() {
     }
 
     if (q.type === 'answer' || q.type === 'rewrite') {
-      host.appendChild(el('div', 'qstem', q.q));
+      if (q.q) host.appendChild(el('div', 'qstem', q.q));
       const lines = q.type === 'rewrite' ? q.lines : [null];
       state.inputs = [];
       lines.forEach((line, li) => {
@@ -287,7 +287,7 @@ function init() {
       };
       state.redraw = redraw;
       wrap.appendChild(left); wrap.appendChild(right);
-      host.appendChild(el('div', 'qhint', 'وصّل الكلمة بمعناها: دوس على الكلمة في الشمال وبعدين على المعنى في اليمين.'));
+      host.appendChild(el('div', 'qhint', 'وصّل الكلمة بمعناها: دوس على الكلمة وبعدين على معناها اللي قصادها.'));
       host.appendChild(wrap);
       host.appendChild(el('div', 'qhint2', 'الجوزات اللي وصّلتها:'));
       host.appendChild(pairsBox);
@@ -351,9 +351,11 @@ function init() {
     btnReveal.hidden = true;
     btnNext.hidden = false;
     btnNext.focus({ preventScroll: true });
+    fb.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }
 
   function answerText(q) {
+    if (q.type === 'choose') return q.options[q.answer];
     if (q.type === 'answer') return q.answer;
     if (q.type === 'rewrite') return q.answer.join('  ·  ');
     if (q.type === 'missing_letter') return q.answer;
@@ -387,6 +389,7 @@ function init() {
       fb.appendChild(box);
       btnReveal.hidden = true;
       btnNext.hidden = false;
+      fb.scrollIntoView({ behavior: 'smooth', block: 'end' });
       return;
     }
     state.answered = true;
@@ -399,6 +402,7 @@ function init() {
     fb.appendChild(el('div', 'fbreason', q.why_ar));
     btnReveal.hidden = true;
     btnNext.hidden = false;
+    fb.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }
 
   function doCheck() {
