@@ -247,7 +247,9 @@ function overTime() {
 
   const perSkill = new Map();
   HIST.slice().sort((a, b) => a.at - b.at).forEach(run => {
-    const auto = (run.rows || []).filter(r => r.o !== null && r.o !== undefined);
+    const auto = (run.rows || [])
+      .filter(r => r.o !== null && r.o !== undefined)
+      .map(r => ({ s: r.s, ok: !!r.o }));
     if (!auto.length) return;
     const g = groupBy(auto, r => r.s);
     g.forEach((v, id) => {
