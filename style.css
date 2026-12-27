@@ -304,11 +304,11 @@ tr:last-child td{border-bottom:none}
  .body.unit{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;align-items:start}
  .body.unit>*{margin:0}
  .body.unit>h2,.body.unit>table,.body.unit>.card,.body.unit>.self,.body.unit>.bankcta,.body.unit>.grm,.body.unit>.nav,.body.unit>.foot{grid-column:1/-1}
- /* lesson + review: two columns of sections */
- .body.lesson,.body.review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
- .body.lesson>.lead,.body.review>.lead,.body.lesson>.nav,.body.review>.nav,.body.lesson>.foot,.body.review>.foot,.body.review>.note{grid-column:1/-1}
- .sec{min-width:0}
- .sec>h2{margin-top:0}
+ /* lesson + review: the page flows into two balanced columns, no holes */
+ .body.lesson,.body.review{display:block;column-count:2;column-gap:26px}
+ .body.lesson>.lead,.body.review>.lead,.body.lesson>.nav,.body.review>.nav,.body.lesson>.foot,.body.review>.foot,.body.review>.note{column-span:all}
+ .sec{break-inside:avoid;min-width:0}
+ .body.lesson>.lead,.body.review>.lead{margin-bottom:4px}
  /* bank index */
  .body.bankhome>.bankcta{max-width:none}
  .banku .blist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
