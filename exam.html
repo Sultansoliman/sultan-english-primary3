@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4d6ba7e1"></head><body>
+<link rel="stylesheet" href="style.css?v=73a8aa61"></head><body>
 <div class="wrap"><header class="appbar">
  <a class="abhome" href="index.html" title="الرئيسية إلى قائمة الوحدات"><span aria-hidden="true">⌂</span><span>الرئيسية</span></a>
  <div class="abtitle">امتحان مخصص</div>
@@ -32,6 +32,9 @@
  #qhost.haspass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
  #qhost.haspass .passage{margin:0;position:sticky;top:58px;max-height:calc(100vh - 40px);overflow:auto}
  #qhost.haspass .qside{min-width:0}
+ #examView .qnav{max-width:620px;margin:14px auto 0}
+ #examView #feedback{max-width:620px;margin-left:auto;margin-right:auto}
+ #qhost.haspass ~ .qnav,#qhost.haspass ~ #feedback{max-width:calc((100% - 18px)/2);margin-inline-start:auto;margin-inline-end:0}
  body{background:#E9EFEF}
  .wrap{max-width:1280px}
  .top{padding:24px 40px 28px}
@@ -154,4 +157,4 @@
   </div>
  </div>
  <div id="resultView" hidden></div>
- <script src="exam.js?v=6b857d80"></script></div></body></html>
+ <script src="exam.js?v=0393cb06"></script></div></body></html>

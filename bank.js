@@ -95,7 +95,7 @@ function passageEl(q) {
   const sync = () => {
     body.hidden = !passageOpen;
     note.hidden = passageOpen;
-    btn.textContent = passageOpen ? 'اقفل' : 'افتح القطعة';
+    btn.textContent = passageOpen ? 'اقفل القطعة' : 'افتح القطعة';
   };
   btn.addEventListener('click', () => { passageOpen = !passageOpen; sync(); });
   head.appendChild(btn);
