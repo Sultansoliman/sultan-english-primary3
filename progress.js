@@ -379,7 +379,9 @@ function pack() {
   const nodes = DASH_ORDER.map(id => document.getElementById(id)).filter(Boolean);
   const cols = host.querySelector('.dcols');
   const wide = window.matchMedia('(min-width:900px)').matches;
-  if (!wide) {
+  // nothing to balance when there is only one section with content: let it use the width
+  const filled = nodes.filter(n => n.id !== 'dashSummary' && n.children.length).length;
+  if (!wide || filled < 2) {
     if (cols) cols.remove();
     nodes.forEach(n => host.appendChild(n));
     return;
