@@ -102,7 +102,7 @@ function givenText(q, a) {
 const S = {
   data: null, mode: 'unit', unit: 1, lessons: new Set(),
   from: 5, to: 117, skill: '', want: 10, all: false,
-  list: [], i: 0, answers: [], checked: [], grades: [], scopeText: ''
+  list: [], i: 0, answers: [], checked: [], grades: [], scopeText: '', done: false
 };
 
 const $ = id => document.getElementById(id);
@@ -110,6 +110,52 @@ const views = { pick: $('pickView'), exam: $('examView'), result: $('resultView'
 function showView(name) {
   Object.entries(views).forEach(([k, v]) => { v.hidden = k !== name; });
   window.scrollTo({ top: 0 });
+}
+
+// ---------- autosave: the run stays on this device, nothing is sent anywhere ----------
+// localStorage holds one snapshot: the scope, the drawn question ids, the answers, which
+// ones were checked, and whether the result sheet is showing. A reload resumes exactly there.
+const SAVE_KEY = 'exam.run.v1';
+let storageOK = true;
+
+function snapshot() {
+  return {
+    v: (S.data && S.data.version) || '',
+    at: Date.now(),
+    scope: { mode: S.mode, unit: S.unit, lessons: [...S.lessons], from: S.from, to: S.to, skill: S.skill, want: S.want, all: S.all },
+    text: S.scopeText,
+    ids: S.list.map(q => q.id),
+    i: S.i,
+    answers: S.answers,
+    checked: S.checked,
+    grades: S.grades.map(g => g || null),
+    done: !!S.done
+  };
+}
+
+function save() {
+  if (!storageOK || !S.data || !S.list.length) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); }
+  catch (e) { storageOK = false; }
+}
+
+function clearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+}
+
+function readSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+// a saved run is only usable against the same bank it was drawn from
+function usable(saved) {
+  if (!saved || !Array.isArray(saved.ids) || !saved.ids.length) return false;
+  if (!S.data || !S.data.version || saved.v !== S.data.version) return false;
+  const ids = new Set(S.data.questions.map(q => q.id));
+  return saved.ids.every(id => ids.has(id));
 }
 
 // ---------- scope ----------
@@ -267,6 +313,7 @@ function beginExam() {
   S.checked = new Array(S.list.length).fill(false);
   S.grades = new Array(S.list.length).fill(undefined);
   S.i = 0;
+  S.done = false;
   S.scopeText = scopeText();
   $('exScope').textContent = S.scopeText;
   showView('exam');
@@ -280,6 +327,9 @@ const qhost = $('qhost');
 const barCount = $('qcount');
 const barFill = $('qprogfill');
 const fbBox = $('feedback');
+
+qhost.addEventListener('input', save);
+qhost.addEventListener('change', save);
 
 function head(q) {
   const box = el('div', 'qhead');
@@ -349,6 +399,11 @@ function passageEl(q) {
 }
 
 function renderQ() {
+  renderQInner();
+  save();
+}
+
+function renderQInner() {
   const q = S.list[S.i];
   const a = S.answers[S.i];
   const checked = !!S.checked[S.i];
@@ -792,13 +847,129 @@ function finish() {
   again.addEventListener('click', beginExam);
   const back = el('button', 'ghost', 'غيّر النطاق');
   back.type = 'button';
-  back.addEventListener('click', () => { showView('pick'); refresh(); });
+  back.addEventListener('click', () => { showView('pick'); refresh(); paintResume(); });
   nav.appendChild(again); nav.appendChild(back);
   body.appendChild(nav);
-  body.appendChild(el('div', 'foot', 'الامتحان ده اتولّد من بنك الأسئلة على منهج كتاب الوزارة. مفيش حاجة بتتسجل: تقفل الصفحة وتعمل امتحان جديد من الأول.'));
+  body.appendChild(el('div', 'foot', 'الامتحان ده اتولّد من بنك الأسئلة على منهج كتاب الوزارة. إجاباتك محفوظة على جهازك بس — لو الصفحة اتقفلت ترجع تلاقي الامتحان والنتيجة زي ما هما. مفيش حاجة بتتبعت لأي مكان.'));
   res.appendChild(body);
+  S.done = true;
   showView('result');
+  save();
 }
+
+// ---------- resume, and a clean way to start over ----------
+function syncPicker() {
+  [...document.querySelectorAll('#modeSeg button')].forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  ['unit', 'lessons', 'pages', 'skill'].forEach(m => { $('m-' + m).hidden = m !== S.mode; });
+  [...document.querySelectorAll('#unitChips button')].forEach(x => x.classList.toggle('on', +x.dataset.unit === S.unit));
+  [...document.querySelectorAll('#lessonList input[type=checkbox]')].forEach(cb => {
+    cb.checked = S.lessons.has(cb.value);
+    const lab = cb.closest('.lrow');
+    if (lab) lab.classList.toggle('on', cb.checked);
+  });
+  $('fromPage').value = S.from;
+  $('toPage').value = S.to;
+  if (S.skill) $('skillSel').value = S.skill;
+  [...document.querySelectorAll('#countChips button')].forEach(x => x.classList.toggle('on', S.all ? !!x.dataset.all : +x.dataset.n === S.want));
+  $('countIn').value = S.want;
+  refresh();
+}
+
+function paintResume() {
+  const box = $('resume');
+  box.innerHTML = '';
+  const saved = readSave();
+  if (!usable(saved)) { box.hidden = true; return; }
+  const n = saved.ids.length;
+  const at = Math.min((saved.i || 0) + 1, n);
+  const card = el('div', 'resume');
+  card.appendChild(el('div', 'rtitle', saved.done ? 'فيه امتحان خلصان على الجهاز' : 'فيه امتحان متوقف على الجهاز'));
+  if (saved.text) card.appendChild(el('div', 'rsub', saved.text));
+  card.appendChild(el('div', 'rsub', saved.done
+    ? `النتيجة محفوظة — ${arn(n)} سؤال`
+    : `واقف عند سؤال ${arn(at)} من ${arn(n)}`));
+  const row = el('div', 'rrow2');
+  const go = el('button', 'rgo', saved.done ? 'ورّيني النتيجة' : 'كمّل الامتحان');
+  go.type = 'button';
+  go.addEventListener('click', () => { if (!tryResume()) { refresh(); paintResume(); } });
+  const del = el('button', 'rdel', 'امسحه وابدأ من الأول');
+  del.type = 'button';
+  del.addEventListener('click', () => { clearSave(); paintResume(); });
+  row.appendChild(go);
+  row.appendChild(del);
+  card.appendChild(row);
+  box.appendChild(card);
+  box.hidden = false;
+}
+
+function tryResume() {
+  const saved = readSave();
+  if (!usable(saved)) { if (saved) clearSave(); return false; }
+  S.mode = saved.scope.mode;
+  S.unit = saved.scope.unit;
+  S.lessons = new Set(saved.scope.lessons || []);
+  S.from = saved.scope.from;
+  S.to = saved.scope.to;
+  S.skill = saved.scope.skill;
+  S.want = saved.scope.want;
+  S.all = !!saved.scope.all;
+  syncPicker();
+  const byId = new Map(S.data.questions.map(q => [q.id, q]));
+  S.list = saved.ids.map(id => byId.get(id));
+  S.i = Math.max(0, Math.min(saved.i || 0, S.list.length - 1));
+  S.answers = (saved.answers || []).slice(0, S.list.length);
+  while (S.answers.length < S.list.length) S.answers.push(null);
+  S.checked = (saved.checked || []).slice(0, S.list.length);
+  while (S.checked.length < S.list.length) S.checked.push(false);
+  S.grades = (saved.grades || []).slice(0, S.list.length).map(g => g || undefined);
+  while (S.grades.length < S.list.length) S.grades.push(undefined);
+  S.scopeText = saved.text || scopeText();
+  S.done = !!saved.done;
+  $('exScope').textContent = S.scopeText;
+  if (S.done) { finish(); return true; }
+  showView('exam');
+  renderQ();
+  return true;
+}
+
+function startFresh() {
+  clearSave();
+  S.list = [];
+  S.answers = [];
+  S.checked = [];
+  S.grades = [];
+  S.i = 0;
+  S.done = false;
+  S.scopeText = '';
+  qhost.innerHTML = '';
+  fbBox.innerHTML = '';
+  fbBox.className = '';
+  showView('pick');
+  refresh();
+  paintResume();
+}
+
+// the way out of a resumed run: two taps, so a stray tap never wipes an exam
+let freshArmed = false, freshTimer = null;
+function disarmFresh() {
+  freshArmed = false;
+  clearTimeout(freshTimer);
+  const b = $('fresh');
+  b.textContent = 'امتحان جديد';
+  b.classList.remove('armed');
+}
+$('fresh').addEventListener('click', () => {
+  const b = $('fresh');
+  if (!freshArmed) {
+    freshArmed = true;
+    b.textContent = 'متأكد؟ اللي جاوبته هيضيع';
+    b.classList.add('armed');
+    freshTimer = setTimeout(disarmFresh, 6000);
+    return;
+  }
+  disarmFresh();
+  startFresh();
+});
 
 // ---------- boot ----------
 fetch('exam-data.json')
@@ -814,6 +985,7 @@ fetch('exam-data.json')
       $('skillSel').value = S.skill;
     }
     refresh();
+    if (!tryResume()) paintResume();
   })
   .catch(() => {
     $('avail').className = 'avail warn';

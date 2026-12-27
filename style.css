@@ -343,6 +343,9 @@ tr:last-child td{border-bottom:none}
  .qsel{font-size:16px}
  .orditem,.mitem{font-size:16px}
  .qnav button{font-size:17px;padding:17px}
+ .resume .rtitle{font-size:16px}
+ .resume .rsub{font-size:14px}
+ .resume .rgo,.resume .rdel{font-size:15px}
  .fb{font-size:15.5px;padding:16px}
  .fb .fbtitle{font-size:17px}
  .checklist{font-size:14.5px}

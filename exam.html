@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=b2db18b0"></head><body>
+<link rel="stylesheet" href="style.css?v=2c8d7e89"></head><body>
 <header class="appbar">
  <a class="abhome" href="index.html" title="الرئيسية إلى قائمة الوحدات"><span aria-hidden="true">⌂</span><span>الرئيسية</span></a>
  <div class="abtitle">امتحان مخصص</div>
@@ -25,15 +25,24 @@
 .opt:not(:disabled):hover{border-color:#1FB5B7}
 #qhost.locked .opt,#qhost.locked .orditem,#qhost.locked .mitem,#qhost.locked .pair{cursor:default}
 #feedback{margin-top:12px}
+/* a saved run, offered back on the picker */
+.resume{background:#EAF4F4;border:1px solid #cfe0e0;border-radius:14px;padding:12px 14px;margin:10px 0 12px}
+.resume .rtitle{font-size:14px;font-weight:900;color:#043A3B}
+.resume .rsub{font-size:12.5px;color:#475569;margin-top:3px;line-height:1.8}
+.resume .rrow2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.resume .rgo{flex:1;min-width:150px;border:none;border-radius:12px;padding:11px;font-family:inherit;font-weight:900;font-size:13.5px;background:#075A5C;color:#fff;cursor:pointer}
+.resume .rdel{flex:1;min-width:130px;border:2px solid #cfe0e0;background:#fff;color:#075A5C;border-radius:12px;padding:10px;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer}
+#fresh.armed{background:#FEF0EE;color:#8a1c12;border-color:#fbd5cf;border-style:solid}
 </style>
  <div id="pickView">
   <div class="top">
    <div class="crumb"><a href="index.html" style="color:#fff">الرئيسية</a> · <a href="bank.html" style="color:#fff">بنك الأسئلة</a></div>
    <h1>امتحان مخصص</h1>
-   <div class="sub">اختار النطاق وعدد الأسئلة، والامتحان يتولّد من بنك الأسئلة. مفيش تصحيح أثناء الامتحان — النتيجة كلها في الآخر.</div>
+   <div class="sub">اختار النطاق وعدد الأسئلة، والامتحان يتولّد من بنك الأسئلة. كل سؤال بيتفحص على طول، وفي الآخر نتيجة مفصّلة.</div>
    <div class="pill"><span class="pf"><b>٤٣٦</b> سؤال</span><span class="psep"></span><span class="pf">من غير حساب</span></div>
   </div>
   <div class="body">
+   <div id="resume" hidden></div>
    <div class="card">
     <div class="k">١. النطاق</div>
     <div class="seg" id="modeSeg">
@@ -84,9 +93,10 @@
    <div class="qnav">
     <button id="check" type="button">تحقّق من الإجابة</button>
     <button id="next" type="button" hidden>السؤال اللي بعده</button>
+    <button id="fresh" type="button" class="ghost">امتحان جديد</button>
    </div>
    <div id="feedback"></div>
   </div>
  </div>
  <div id="resultView" hidden></div>
- <script src="exam.js?v=0393cb06"></script></div></body></html>
+ <script src="exam.js?v=41886f39"></script></div></body></html>
