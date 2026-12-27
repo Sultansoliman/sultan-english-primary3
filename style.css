@@ -431,8 +431,9 @@ tr:last-child td{border-bottom:none}
  .h1x{font-size:26px}
  .examcta .t{font-size:18px}
  .abprogtxt{display:inline}
- .body.dash{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
- .body.dash>#dashSummary,.body.dash>#dashTime{grid-column:1/-1}
+ /* two columns, each sized to the cards inside it: no stretched, half-empty panel */
+ .body.dash .dcols{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
+ .body.dash .dcolA,.body.dash .dcolB{min-width:0}
  .dlevel{font-size:17px;padding:5px 15px}
  .dbig{font-size:34px}
  .dname{font-size:16px}

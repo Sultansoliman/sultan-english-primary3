@@ -369,6 +369,38 @@ function pausedRun() {
   return card;
 }
 
+// Wide screens: two columns filled by content height, so a short card never sits
+// stretched in a tall empty box next to a long one. Narrow: one column, same order.
+const DASH_ORDER = ['dashSummary', 'dashSkills', 'dashUnits', 'dashTime', 'dashRuns', 'dashTools'];
+
+function pack() {
+  const host = document.querySelector('.body.dash');
+  if (!host) return;
+  const nodes = DASH_ORDER.map(id => document.getElementById(id)).filter(Boolean);
+  const cols = host.querySelector('.dcols');
+  const wide = window.matchMedia('(min-width:900px)').matches;
+  if (!wide) {
+    if (cols) cols.remove();
+    nodes.forEach(n => host.appendChild(n));
+    return;
+  }
+  if (!cols) {
+    const made = el('div', 'dcols');
+    made.appendChild(el('div', 'dcolA'));
+    made.appendChild(el('div', 'dcolB'));
+    host.appendChild(made);
+  }
+  const box = host.querySelector('.dcols');
+  host.appendChild(box);
+  const a = box.querySelector('.dcolA'), b = box.querySelector('.dcolB');
+  a.innerHTML = '';
+  b.innerHTML = '';
+  nodes.forEach(n => {
+    if (n.id === 'dashSummary') { host.insertBefore(n, box); return; }
+    (a.offsetHeight <= b.offsetHeight ? a : b).appendChild(n);
+  });
+}
+
 function render() {
   HIST = (readJSON(HIST_KEY, []) || []).filter(r => r && Array.isArray(r.rows));
   RUN = readJSON(SAVE_KEY, null);
@@ -387,7 +419,14 @@ function render() {
   overTime();
   runs();
   tools();
+  pack();
 }
+
+let packTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(packTimer);
+  packTimer = setTimeout(pack, 150);
+});
 
 fetch('exam-data.json')
   .then(r => r.json())
