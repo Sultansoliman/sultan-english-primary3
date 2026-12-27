@@ -1,5 +1,5 @@
-// Custom exam: pick a scope, draw questions from the bank, grade at the end.
-// Static page. No accounts, no storage, no network beyond loading exam-data.json.
+// Custom exam: pick a scope, draw questions from the bank, check each answer as you go,
+// and finish with a full result sheet. Static page: no accounts, no storage.
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 const arn = n => String(n).replace(/\d/g, d => AR[+d]);
 const norm = s => String(s || '').toLowerCase().replace(/[.,!?;:"'’‘“”()]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -55,11 +55,54 @@ function checkDialogue(q, picks) {
 }
 const MANUAL = new Set(['write']);
 
+function gradeOne(q, a) {
+  if (MANUAL.has(q.type)) return null;
+  if (q.type === 'choose') return a === q.answer;
+  if (q.type === 'answer') return checkAnswer(q, a);
+  if (q.type === 'rewrite') return !!a && q.answer.every((_, i) => checkRewrite(q, (a || [])[i] || '', i));
+  if (q.type === 'missing_letter') return checkMissing(q, a);
+  if (q.type === 'rearrange_letters') return checkRearrange(q, a);
+  if (q.type === 'order') return checkOrder(q, a);
+  if (q.type === 'match') return checkMatch(q, a);
+  if (q.type === 'dialogue') return checkDialogue(q, a);
+  return null;
+}
+
+function correctText(q) {
+  if (q.type === 'choose') return q.options[q.answer];
+  if (q.type === 'answer') return q.answer;
+  if (q.type === 'rewrite') return q.answer.join(' · ');
+  if (q.type === 'missing_letter') return q.answer;
+  if (q.type === 'rearrange_letters') return q.answer;
+  if (q.type === 'order') return q.answer.map(i => q.lines[i]).join(' · ');
+  if (q.type === 'match') return q.pairs.map(p => p[0] + ' = ' + p[1]).join(' · ');
+  if (q.type === 'dialogue') return q.turns.filter(t => t.options).map(t => t.options[t.answer]).join(' · ');
+  if (q.type === 'write') return (q.model || []).join(' · ');
+  return '';
+}
+
+function givenText(q, a) {
+  if (a === null || a === undefined) return '';
+  if (q.type === 'choose') return typeof a === 'number' ? q.options[a] : '';
+  if (q.type === 'missing_letter') {
+    let gi = 0;
+    return q.pattern.split('').map(ch => ch === '_' ? ((a[gi++] || '') || '·') : ch).join('');
+  }
+  if (q.type === 'rewrite') return (a || []).filter(Boolean).join(' · ');
+  if (q.type === 'order') return (a || []).map(i => q.lines[i]).join(' · ');
+  if (q.type === 'match') return (a || []).map(p => p[0] + ' = ' + p[1]).join(' · ');
+  if (q.type === 'dialogue') {
+    const t = q.turns.filter(x => x.options);
+    return t.map((x, i) => (a[i] === null || a[i] === undefined) ? '—' : x.options[a[i]]).join(' · ');
+  }
+  return String(a);
+}
+
 // ---------- state ----------
 const S = {
   data: null, mode: 'unit', unit: 1, lessons: new Set(),
   from: 5, to: 117, skill: '', want: 10, all: false,
-  list: [], i: 0, answers: [], scopeText: '', lastScope: null
+  list: [], i: 0, answers: [], checked: [], grades: [], scopeText: ''
 };
 
 const $ = id => document.getElementById(id);
@@ -216,32 +259,32 @@ function shuffle(a) {
   return r;
 }
 
-$('start').addEventListener('click', () => {
+function beginExam() {
   const p = pool();
   if (!p.length) return;
-  const n = drawCount();
-  S.list = shuffle(p).slice(0, n);
+  S.list = shuffle(p).slice(0, drawCount());
   S.answers = new Array(S.list.length).fill(null);
+  S.checked = new Array(S.list.length).fill(false);
+  S.grades = new Array(S.list.length).fill(undefined);
   S.i = 0;
   S.scopeText = scopeText();
-  S.lastScope = { mode: S.mode, unit: S.unit, lessons: new Set(S.lessons), from: S.from, to: S.to, skill: S.skill, want: S.want, all: S.all };
   $('exScope').textContent = S.scopeText;
   showView('exam');
   renderQ();
-});
+}
+
+$('start').addEventListener('click', beginExam);
 
 // ---------- exam rendering ----------
-const host = $('qhost');
+const qhost = $('qhost');
 const barCount = $('qcount');
 const barFill = $('qprogfill');
+const fbBox = $('feedback');
 
 function head(q) {
   const box = el('div', 'qhead');
   box.appendChild(el('div', 'qinstr', q.instr_ar || TYPE_AR[q.type] || ''));
-  if (q.instr) {
-    const en = el('div', 'qinstr-en', q.instr);
-    box.appendChild(en);
-  }
+  if (q.instr) box.appendChild(el('div', 'qinstr-en', q.instr));
   const meta = el('div', 'qmeta');
   meta.appendChild(el('span', 'qpage', 'ص ' + arn(q.page)));
   meta.appendChild(el('span', 'qtype', TYPE_AR[q.type] || q.type));
@@ -249,33 +292,116 @@ function head(q) {
   return box;
 }
 
+function ansLabel(text) {
+  const l = el('div', 'anslab');
+  l.appendChild(el('span', 'pen', '✍'));
+  l.appendChild(el('span', null, text));
+  return l;
+}
+
+function lockedInput(node, locked) {
+  if (locked) { node.disabled = true; }
+  return node;
+}
+
+
+// ---- the book's own text for this skill (see bank/passages.py) ----
+let passageOpen = true;
+function passageEl(q) {
+  const p = q.passage;
+  const box = el('div', 'passage');
+  const head = el('div', 'passhead');
+  head.appendChild(el('span', 'ptag', 'القطعة · ص ' + arn(p.page)));
+  const btn = el('button', 'ptoggle');
+  btn.type = 'button';
+  const body = el('div', 'pbody');
+  const note = el('div', 'pclosed', 'القطعة مقفولة — دوس «افتح القطعة» عشان تقراها.');
+  const sync = () => {
+    body.hidden = !passageOpen;
+    note.hidden = passageOpen;
+    btn.textContent = passageOpen ? 'اقفل' : 'افتح القطعة';
+  };
+  btn.addEventListener('click', () => { passageOpen = !passageOpen; sync(); });
+  head.appendChild(btn);
+  box.appendChild(head);
+  if (p.title) body.appendChild(el('div', 'ptitle', p.title));
+  if (p.kind === 'words') {
+    const w = el('div', 'pwords');
+    p.lines.forEach(x => w.appendChild(el('span', 'pword', x)));
+    body.appendChild(w);
+  } else if (p.kind === 'dialogue') {
+    p.lines.forEach(line => {
+      const m = line.match(/^([^:]{1,20}):\s*(.*)$/);
+      const row = el('p', 'pline');
+      if (m) {
+        row.appendChild(el('b', null, m[1] + ':'));
+        row.appendChild(document.createTextNode(' ' + m[2]));
+      } else row.textContent = line;
+      body.appendChild(row);
+    });
+  } else {
+    p.lines.forEach(t => body.appendChild(el('p', 'pline', t)));
+  }
+  box.appendChild(body);
+  box.appendChild(note);
+  sync();
+  return box;
+}
+
 function renderQ() {
   const q = S.list[S.i];
   const a = S.answers[S.i];
-  host.innerHTML = '';
+  const checked = !!S.checked[S.i];
+  const locked = checked;
+  qhost.innerHTML = '';
+  fbBox.innerHTML = '';
+  fbBox.className = '';
+  qhost.classList.toggle('locked', locked);
+  qhost.classList.toggle('haspass', !!q.passage);
+  // With a passage, the question body lives in its own column so the two can sit
+  // side by side on a wide screen and stack on a phone.
+  const host = q.passage ? el('div', 'qside') : qhost;
+  if (q.passage) { qhost.appendChild(passageEl(q)); qhost.appendChild(host); }
   barCount.innerHTML = 'سؤال <b class="num">' + arn(S.i + 1) + '</b> من <b class="num">' + arn(S.list.length) + '</b>';
   barFill.style.width = Math.round(((S.i + 1) / S.list.length) * 100) + '%';
+  $('check').hidden = locked;
+  $('next').hidden = !locked;
   $('next').textContent = S.i === S.list.length - 1 ? 'سلّم الامتحان' : 'السؤال اللي بعده';
   host.appendChild(head(q));
 
   if (q.type === 'choose') {
     host.appendChild(el('div', 'qstem', q.q));
+    host.appendChild(el('div', 'qhint pick', 'دوس على الإجابة الصح من التلاتة تحت.'));
     const list = el('div', 'opts');
     q.options.forEach((opt, idx) => {
-      const b = el('button', 'opt' + (a === idx ? ' sel' : ''));
+      const isChosen = a === idx;
+      const isRight = idx === q.answer;
+      let cls = 'opt';
+      if (isChosen) cls += ' sel';
+      if (locked && isChosen) cls += isRight ? ' ok' : ' bad';
+      if (locked && !isChosen && isRight) cls += ' ok';
+      const b = el('button', cls);
       b.type = 'button';
       b.appendChild(el('span', 'letter', String.fromCharCode(65 + idx)));
       b.appendChild(el('span', 'otext', opt));
-      b.addEventListener('click', () => { S.answers[S.i] = idx; renderQ(); });
+      if (locked && isRight) b.appendChild(el('span', 'otick', '✓'));
+      if (locked && isChosen && !isRight) b.appendChild(el('span', 'otick bad', '✗'));
+      b.addEventListener('click', () => {
+        if (locked) return;
+        S.answers[S.i] = idx;
+        renderQ();
+      });
       list.appendChild(b);
     });
     host.appendChild(list);
+    finishRender(q, a, checked);
     return;
   }
 
   if (q.type === 'answer' || q.type === 'rewrite') {
     if (q.q) host.appendChild(el('div', 'qstem', q.q));
     const lines = q.type === 'rewrite' ? q.lines : [null];
+    host.appendChild(ansLabel(q.type === 'rewrite' ? 'اكتب الجملة معدّلة هنا' : 'اكتب إجابتك هنا'));
     lines.forEach((line, li) => {
       if (line) host.appendChild(el('div', 'qline', line));
       const inp = el('input', 'qinput');
@@ -284,9 +410,10 @@ function renderQ() {
       inp.autocapitalize = 'off';
       inp.autocorrect = 'off';
       inp.spellcheck = false;
-      inp.placeholder = 'اكتب إجابتك بالإنجليزي هنا';
+      inp.placeholder = 'الإجابة بالإنجليزي…';
       if (q.type === 'answer') inp.value = a || '';
       else inp.value = (a && a[li]) || '';
+      lockedInput(inp, locked);
       inp.addEventListener('input', () => {
         if (q.type === 'answer') S.answers[S.i] = inp.value;
         else {
@@ -297,23 +424,28 @@ function renderQ() {
       });
       host.appendChild(inp);
     });
+    finishRender(q, a, checked);
     return;
   }
 
   if (q.type === 'write') {
     host.appendChild(el('div', 'qstem', q.q));
+    host.appendChild(ansLabel('اكتب جملتك هنا'));
     const ta = el('textarea', 'qinput qtext');
-    ta.rows = 3;
+    ta.rows = 4;
     ta.dir = 'ltr';
-    ta.placeholder = 'اكتب جملتك هنا';
+    ta.placeholder = 'جملتك بالإنجليزي…';
     ta.value = a || '';
+    lockedInput(ta, locked);
     ta.addEventListener('input', () => { S.answers[S.i] = ta.value; });
     host.appendChild(ta);
-    host.appendChild(el('div', 'qhint', 'سؤال كتابة: بيتصحح من المدرّس، ومش داخل في نتيجة الاختيار.')); 
+    host.appendChild(el('div', 'qhint', 'سؤال كتابة: دوس تحقّق وهتشوف الإجابة النموذجية وتقارن.'));
+    finishRender(q, a, checked);
     return;
   }
 
   if (q.type === 'missing_letter') {
+    host.appendChild(ansLabel('كمّل الحروف الناقصة في الخانات'));
     const box = el('div', 'pattern');
     let gi = 0;
     q.pattern.split('').forEach(ch => {
@@ -327,6 +459,7 @@ function renderQ() {
         inp.autocorrect = 'off';
         inp.spellcheck = false;
         inp.value = (a && a[gi]) || '';
+        lockedInput(inp, locked);
         const idx = gi++;
         inp.addEventListener('input', () => {
           const cur = Array.isArray(S.answers[S.i]) ? S.answers[S.i].slice() : [];
@@ -339,7 +472,8 @@ function renderQ() {
       }
     });
     host.appendChild(box);
-    host.appendChild(el('div', 'qhint', 'الكلمة فيها ' + arn(q.answer.length) + ' حروف. كمّل الحروف الناقصة.'));
+    host.appendChild(el('div', 'qhint', 'الكلمة فيها ' + arn(q.answer.length) + ' حروف. اكتب كل حرف ناقص في خانته.'));
+    finishRender(q, a, checked);
     return;
   }
 
@@ -347,15 +481,18 @@ function renderQ() {
     const box = el('div', 'tiles');
     q.scrambled.split('').forEach(ch => box.appendChild(el('span', 'tile', ch)));
     host.appendChild(box);
+    host.appendChild(ansLabel('اكتب الكلمة بالترتيب الصح هنا'));
     const inp = el('input', 'qinput');
     inp.type = 'text';
     inp.dir = 'ltr';
-    inp.placeholder = 'اكتب الكلمة';
+    inp.placeholder = 'الكلمة…';
     inp.autocapitalize = 'off';
     inp.spellcheck = false;
     inp.value = a || '';
+    lockedInput(inp, locked);
     inp.addEventListener('input', () => { S.answers[S.i] = inp.value; });
     host.appendChild(inp);
+    finishRender(q, a, checked);
     return;
   }
 
@@ -365,15 +502,15 @@ function renderQ() {
     const seqBox = el('div', 'ordseq');
     const redraw = () => {
       seqBox.innerHTML = '';
-      if (!seq.length) seqBox.appendChild(el('div', 'qhint', 'دوس على الجملة بالترتيب الصح.'));
+      if (!seq.length) seqBox.appendChild(el('div', 'qhint', 'لسه مختارتش حاجة — دوس على الجملة بالترتيب الصح.'));
       seq.forEach((idx, pos) => {
         const b = el('button', 'orditem picked');
         b.type = 'button';
         b.appendChild(el('span', 'num', arn(pos + 1)));
         b.appendChild(el('span', 'otext', q.lines[idx]));
         b.addEventListener('click', () => {
-          const cur = seq.filter(v => v !== idx);
-          S.answers[S.i] = cur;
+          if (locked) return;
+          S.answers[S.i] = seq.filter(v => v !== idx);
           renderQ();
         });
         seqBox.appendChild(b);
@@ -384,16 +521,17 @@ function renderQ() {
       b.type = 'button';
       b.appendChild(el('span', 'otext', line));
       b.addEventListener('click', () => {
-        if (seq.includes(idx)) return;
+        if (locked || seq.includes(idx)) return;
         S.answers[S.i] = [...seq, idx];
         renderQ();
       });
       poolBox.appendChild(b);
     });
-    host.appendChild(el('div', 'qhint', 'رتّب: دوس على الجملة عشان تحطها في الترتيب.'));
+    host.appendChild(el('div', 'qhint pick', 'دوس على الجملة عشان تحطها في الترتيب.'));
     host.appendChild(seqBox);
     host.appendChild(poolBox);
     redraw();
+    finishRender(q, a, checked);
     return;
   }
 
@@ -412,7 +550,7 @@ function renderQ() {
         const used = pairs.some(p => p[0] === l);
         const b = el('button', 'mitem' + (used ? ' gone' : '') + (selL === l ? ' sel' : ''), l);
         b.type = 'button';
-        b.addEventListener('click', () => { if (used) return; selL = selL === l ? null : l; redraw(); });
+        b.addEventListener('click', () => { if (used || locked) return; selL = selL === l ? null : l; redraw(); });
         left.appendChild(b);
       });
       order.forEach(idx => {
@@ -421,14 +559,14 @@ function renderQ() {
         const b = el('button', 'mitem' + (used ? ' gone' : ''), r);
         b.type = 'button';
         b.addEventListener('click', () => {
-          if (used || !selL) return;
+          if (used || !selL || locked) return;
           S.answers[S.i] = [...pairs, [selL, r]];
           selL = null;
           renderQ();
         });
         right.appendChild(b);
       });
-      if (!pairs.length) pairsBox.appendChild(el('div', 'qhint', 'دوس على الكلمة وبعدين على معناها.'));
+      if (!pairs.length) pairsBox.appendChild(el('div', 'qhint', 'لسه مفيش جوزات — دوس على الكلمة وبعدين على معناها.'));
       pairs.forEach((p, pi) => {
         const b = el('button', 'pair');
         b.type = 'button';
@@ -436,6 +574,7 @@ function renderQ() {
         b.appendChild(el('span', 'parrow', '↔'));
         b.appendChild(el('span', 'pr', p[1]));
         b.addEventListener('click', () => {
+          if (locked) return;
           const cur = pairs.slice();
           cur.splice(pi, 1);
           S.answers[S.i] = cur;
@@ -445,11 +584,12 @@ function renderQ() {
       });
     };
     wrap.appendChild(left); wrap.appendChild(right);
-    host.appendChild(el('div', 'qhint', 'وصّل الكلمة بمعناها: دوس على الكلمة وبعدين على معناها اللي قصادها.'));
+    host.appendChild(el('div', 'qhint pick', 'وصّل الكلمة بمعناها: دوس على الكلمة وبعدين على معناها اللي قصادها.'));
     host.appendChild(wrap);
     host.appendChild(el('div', 'qhint2', 'الجوزات اللي وصّلتها:'));
     host.appendChild(pairsBox);
     redraw();
+    finishRender(q, a, checked);
     return;
   }
 
@@ -476,6 +616,7 @@ function renderQ() {
           sel.appendChild(op);
         });
         if (picks[pi] !== undefined && picks[pi] !== null) sel.value = String(picks[pi]);
+        lockedInput(sel, locked);
         const idx = pi++;
         sel.addEventListener('change', () => {
           const cur = Array.isArray(S.answers[S.i]) ? S.answers[S.i].slice() : [];
@@ -488,67 +629,86 @@ function renderQ() {
       row.appendChild(say);
       box.appendChild(row);
     });
+    host.appendChild(el('div', 'qhint pick', 'اختار الرد الصح من القايمة في كل سطر.'));
     host.appendChild(box);
+    finishRender(q, a, checked);
     return;
   }
 }
 
+// after the question body is built: show the checked feedback, if it has been checked
+function finishRender(q, a, checked) {
+  if (!checked) return;
+  showFeedback(q, a);
+}
+
+function showFeedback(q, a) {
+  const g = S.grades[S.i];
+  const manual = g && g.ok === null;
+  const ok = g && g.ok === true;
+  fbBox.innerHTML = '';
+  fbBox.className = 'fb ' + (manual ? 'neutral' : ok ? 'good' : 'bad');
+  if (manual) {
+    fbBox.appendChild(el('div', 'fbtitle', 'الإجابة النموذجية'));
+    (q.model || []).forEach(m => {
+      const line = el('div', 'model');
+      line.appendChild(ltr(m));
+      fbBox.appendChild(line);
+    });
+    if (Array.isArray(q.check) && q.check.length) {
+      fbBox.appendChild(el('div', 'qhinline', 'اتأكد إن إجابتك فيها:'));
+      const ul = el('ul', 'checklist');
+      q.check.forEach(c => ul.appendChild(el('li', null, c)));
+      fbBox.appendChild(ul);
+    }
+    fbBox.appendChild(el('div', 'fbreason', 'سؤال كتابة بيتصحح من المدرّس — قارن إجابتك بالنموذج فوق.'));
+    return;
+  }
+  fbBox.appendChild(el('div', 'fbtitle', ok ? 'إجابة صح ✓' : 'الإجابة مش صح ✗'));
+  const gv = givenText(q, a);
+  if (gv) {
+    const line = el('div', 'fbans');
+    line.appendChild(document.createTextNode('إجابتك: '));
+    line.appendChild(ltr(gv));
+    fbBox.appendChild(line);
+  }
+  const right = el('div', 'fbans');
+  right.appendChild(document.createTextNode('الصح: '));
+  right.appendChild(ltr(correctText(q)));
+  fbBox.appendChild(right);
+  if (q.why_ar) fbBox.appendChild(el('div', 'fbreason', q.why_ar));
+}
+
+$('check').addEventListener('click', () => {
+  if (S.checked[S.i]) return;
+  const q = S.list[S.i];
+  const a = S.answers[S.i];
+  const ok = gradeOne(q, a);
+  S.grades[S.i] = { ok };
+  S.checked[S.i] = true;
+  renderQ();
+  const y = fbBox.getBoundingClientRect().top + window.scrollY - 90;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  $('next').focus({ preventScroll: true });
+});
+
 $('next').addEventListener('click', () => {
+  if (!S.checked[S.i]) return;
   if (S.i + 1 < S.list.length) { S.i++; renderQ(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   else finish();
 });
 
-// ---------- grading + result sheet ----------
-function gradeOne(q, a) {
-  if (MANUAL.has(q.type)) return null;
-  if (q.type === 'choose') return a === q.answer;
-  if (q.type === 'answer') return checkAnswer(q, a);
-  if (q.type === 'rewrite') return !!a && q.answer.every((_, i) => checkRewrite(q, (a || [])[i] || '', i));
-  if (q.type === 'missing_letter') return checkMissing(q, a);
-  if (q.type === 'rearrange_letters') return checkRearrange(q, a);
-  if (q.type === 'order') return checkOrder(q, a);
-  if (q.type === 'match') return checkMatch(q, a);
-  if (q.type === 'dialogue') return checkDialogue(q, a);
-  return null;
-}
-
-function correctText(q) {
-  if (q.type === 'choose') return q.options[q.answer];
-  if (q.type === 'answer') return q.answer;
-  if (q.type === 'rewrite') return q.answer.join(' · ');
-  if (q.type === 'missing_letter') return q.answer;
-  if (q.type === 'rearrange_letters') return q.answer;
-  if (q.type === 'order') return q.answer.map(i => q.lines[i]).join(' · ');
-  if (q.type === 'match') return q.pairs.map(p => p[0] + ' = ' + p[1]).join(' · ');
-  if (q.type === 'dialogue') return q.turns.filter(t => t.options).map(t => t.options[t.answer]).join(' · ');
-  if (q.type === 'write') return (q.model || []).join(' · ');
-  return '';
-}
-
-function givenText(q, a) {
-  if (a === null || a === undefined) return '';
-  if (q.type === 'choose') return typeof a === 'number' ? q.options[a] : '';
-  if (q.type === 'missing_letter') {
-    let gi = 0;
-    return q.pattern.split('').map(ch => ch === '_' ? ((a[gi++] || '') || '·') : ch).join('');
-  }
-  if (q.type === 'rewrite') return (a || []).filter(Boolean).join(' · ');
-  if (q.type === 'order') return (a || []).map(i => q.lines[i]).join(' · ');
-  if (q.type === 'match') return (a || []).map(p => p[0] + ' = ' + p[1]).join(' · ');
-  if (q.type === 'dialogue') {
-    const t = q.turns.filter(x => x.options);
-    return t.map((x, i) => (a[i] === null || a[i] === undefined) ? '—' : x.options[a[i]]).join(' · ');
-  }
-  return String(a);
-}
-
+// ---------- result sheet ----------
 function skillTitle(id) {
   const s = S.data.skills.find(x => x.id === id);
   return s ? s.title_ar : id;
 }
 
 function finish() {
-  const rows = S.list.map((q, i) => ({ q, a: S.answers[i], ok: gradeOne(q, S.answers[i]) }));
+  const rows = S.list.map((q, i) => {
+    const g = S.grades[i];
+    return { q, a: S.answers[i], ok: g ? g.ok : gradeOne(q, S.answers[i]) };
+  });
   const auto = rows.filter(r => r.ok !== null);
   const correct = auto.filter(r => r.ok === true).length;
   const manual = rows.length - auto.length;
@@ -568,8 +728,7 @@ function finish() {
   res.innerHTML = '';
   const top = el('div', 'top');
   top.appendChild(el('div', 'crumb', 'امتحان مخصص'));
-  const h1 = el('h1', 'h1x', 'نتيجة الامتحان');
-  top.appendChild(h1);
+  top.appendChild(el('h1', 'h1x', 'نتيجة الامتحان'));
   top.appendChild(el('div', 'sub', S.scopeText));
   const pill = el('div', 'pill');
   pill.appendChild(el('span', 'pf', `${arn(correct)} من ${arn(auto.length)} صح · ${arn(pct)}٪`));
@@ -583,7 +742,7 @@ function finish() {
   const body = el('div', 'body');
 
   if (bySkill.size > 1) {
-    const card = el('div', 'card');
+    const card = el('div', 'card resside');
     card.appendChild(el('div', 'k', 'النتيجة بالمهارة'));
     const tb = el('table');
     const hr = el('tr');
@@ -602,7 +761,7 @@ function finish() {
     body.appendChild(card);
   }
 
-  const card = el('div', 'card');
+  const card = el('div', 'card resmain' + (bySkill.size > 1 ? '' : ' full'));
   card.appendChild(el('div', 'k', 'كل سؤال — إجابتك والإجابة الصح'));
   rows.forEach((r, i) => {
     const box = el('div', 'rrow' + (r.ok === null ? ' manual' : r.ok ? ' ok' : ' bad'));
@@ -630,17 +789,7 @@ function finish() {
   const nav = el('div', 'qnav');
   const again = el('button', null, 'امتحان جديد بنفس النطاق');
   again.type = 'button';
-  again.addEventListener('click', () => {
-    const p = pool();
-    if (!p.length) { showView('pick'); return; }
-    S.list = shuffle(p).slice(0, drawCount());
-    S.answers = new Array(S.list.length).fill(null);
-    S.i = 0;
-    S.scopeText = scopeText();
-    $('exScope').textContent = S.scopeText;
-    showView('exam');
-    renderQ();
-  });
+  again.addEventListener('click', beginExam);
   const back = el('button', 'ghost', 'غيّر النطاق');
   back.type = 'button';
   back.addEventListener('click', () => { showView('pick'); refresh(); });

@@ -80,6 +80,50 @@ function init() {
       dialogue: 'كمّل المحادثة' })[t] || t;
   }
 
+
+// ---- the book's own text for this skill (see bank/passages.py) ----
+let passageOpen = true;
+function passageEl(q) {
+  const p = q.passage;
+  const box = el('div', 'passage');
+  const head = el('div', 'passhead');
+  head.appendChild(el('span', 'ptag', 'القطعة · ص ' + arn(p.page)));
+  const btn = el('button', 'ptoggle');
+  btn.type = 'button';
+  const body = el('div', 'pbody');
+  const note = el('div', 'pclosed', 'القطعة مقفولة — دوس «افتح القطعة» عشان تقراها.');
+  const sync = () => {
+    body.hidden = !passageOpen;
+    note.hidden = passageOpen;
+    btn.textContent = passageOpen ? 'اقفل' : 'افتح القطعة';
+  };
+  btn.addEventListener('click', () => { passageOpen = !passageOpen; sync(); });
+  head.appendChild(btn);
+  box.appendChild(head);
+  if (p.title) body.appendChild(el('div', 'ptitle', p.title));
+  if (p.kind === 'words') {
+    const w = el('div', 'pwords');
+    p.lines.forEach(x => w.appendChild(el('span', 'pword', x)));
+    body.appendChild(w);
+  } else if (p.kind === 'dialogue') {
+    p.lines.forEach(line => {
+      const m = line.match(/^([^:]{1,20}):\s*(.*)$/);
+      const row = el('p', 'pline');
+      if (m) {
+        row.appendChild(el('b', null, m[1] + ':'));
+        row.appendChild(document.createTextNode(' ' + m[2]));
+      } else row.textContent = line;
+      body.appendChild(row);
+    });
+  } else {
+    p.lines.forEach(t => body.appendChild(el('p', 'pline', t)));
+  }
+  box.appendChild(body);
+  box.appendChild(note);
+  sync();
+  return box;
+}
+
   function showQuestion() {
     host.innerHTML = '';
     fb.innerHTML = '';
@@ -90,6 +134,7 @@ function init() {
     const q = qs[i];
     setCount(i + 1, qs.length);
     barScore.textContent = 'صح ' + arn(solved);
+    if (q.passage) host.appendChild(passageEl(q));
     host.appendChild(head(q));
     state = { q, answered: false, correct: false, reveal: revealNow };
 

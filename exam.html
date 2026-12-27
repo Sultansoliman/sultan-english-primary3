@@ -7,8 +7,86 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=68291a01"></head><body>
+<link rel="stylesheet" href="style.css?v=9132dd3c"></head><body>
 <div class="wrap">
+
+<style>
+.anslab{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:900;color:#075A5C;margin:14px 0 2px}
+.anslab .pen{font-size:15px}
+.qhint.pick{font-weight:800;color:#075A5C;font-size:13px;margin-top:8px}
+.qinput{font-size:17px}
+.opt .otick{margin-right:auto;font-weight:900;font-size:15px;color:#0B7A4B}
+.opt .otick.bad{color:#B42318}
+.opt.sel{border-color:#075A5C;background:#EAF4F4;box-shadow:0 0 0 3px #075A5C22}
+.opt:not(:disabled):hover{border-color:#1FB5B7}
+#qhost.locked .opt,#qhost.locked .orditem,#qhost.locked .mitem,#qhost.locked .pair{cursor:default}
+#feedback{margin-top:12px}
+@media (min-width:900px){
+ .pline{font-size:17px;line-height:2}
+ .ptitle{font-size:19px}
+ .pword{font-size:16px}
+ #qhost.haspass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+ #qhost.haspass .passage{margin:0;position:sticky;top:14px;max-height:calc(100vh - 40px);overflow:auto}
+ #qhost.haspass .qside{min-width:0}
+ body{background:#E9EFEF}
+ .wrap{max-width:1280px}
+ .top{padding:24px 40px 28px}
+ .top h1{font-size:30px}
+ .top .sub{font-size:16px}
+ .top .crumb{font-size:14px}
+ .pill{font-size:14px;padding:6px 16px}
+ .pill .pf b{font-size:15px}
+ .pill .plab{font-size:13px}
+ .body{padding:26px 40px 60px}
+ .qhint{font-size:14.5px}
+ .qhint.pick{font-size:15px}
+ .anslab{font-size:15px}
+ .qinstr{font-size:17px}
+ .qinstr-en{font-size:14px}
+ .qpage,.qtype{font-size:13px}
+ .qbar{font-size:19px}
+ .qbar .num{font-size:24px;min-width:2em}
+ .qbar .s{font-size:14.5px}
+ .qstem{font-size:22px;padding:20px;line-height:1.9}
+ .opt{font-size:19px;padding:16px;border-radius:16px}
+ .opt .letter{width:32px;height:32px;font-size:15px}
+ .qinput{font-size:20px;padding:16px}
+ .qtext{min-height:130px}
+ .pgap{width:52px;height:58px;font-size:26px}
+ .pch{font-size:28px}
+ .tile{width:46px;height:52px;font-size:22px}
+ .qnav button{font-size:17px;padding:17px}
+ .fb{font-size:15.5px}
+ .fb .fbtitle{font-size:17px}
+ .qline{font-size:17px}
+ .dlg .row{font-size:16px}
+ .qsel{font-size:16px}
+ .orditem,.mitem{font-size:16px}
+ .card .k{font-size:15.5px}
+ #examView .body{max-width:1040px;margin:0 auto}
+ #pickView .body{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+ #pickView .avail,#pickView #start{grid-column:1/-1}
+ #pickView #start{max-width:520px}
+ #resultView .body{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
+ #resultView .card.resmain{grid-column:1;grid-row:1}
+ #resultView .card.resmain.full{grid-column:1/-1}
+ #resultView .card.resside{grid-column:2;grid-row:1}
+ #resultView .qnav,#resultView .foot{grid-column:1/-1}
+ .rrow .rq{font-size:15px}
+ .rrow .ra,.rrow .rc{font-size:14px}
+ .rrow .rh{font-size:13px}
+ .seg button{font-size:15.5px;padding:12px}
+ .chips button{font-size:15px;padding:10px 16px}
+ .lrow{font-size:15px;padding:11px 13px}
+ #skillSel{font-size:16px;padding:14px}
+ .pnum{font-size:15px}
+ .pnum input{font-size:17px;padding:11px}
+ .avail{font-size:15.5px}
+ #start{font-size:17px;padding:18px}
+ table{font-size:14.5px}
+ .ghostbtn{font-size:15px}
+}
+</style>
  <div id="pickView">
   <div class="top">
    <div class="crumb"><a href="index.html" style="color:#fff">الرئيسية</a> · <a href="bank.html" style="color:#fff">بنك الأسئلة</a></div>
@@ -64,9 +142,12 @@
   <div class="body">
    <div class="qbarwrap"><div class="qbar"><span id="qcount">سؤال <b class="num">١</b> من <b class="num">١٠</b></span><span class="s">امتحان</span></div><div class="qprog"><i id="qprogfill" style="width:10%"></i></div></div>
    <div id="qhost"></div>
-   <div class="qnav"><button id="next" type="button">السؤال اللي بعده</button></div>
-   <div class="qhint">مفيش تصحيح هنا — النتيجة بتظهر بعد آخر سؤال.</div>
+   <div class="qnav">
+    <button id="check" type="button">تحقّق من الإجابة</button>
+    <button id="next" type="button" hidden>السؤال اللي بعده</button>
+   </div>
+   <div id="feedback"></div>
   </div>
  </div>
  <div id="resultView" hidden></div>
- <script src="exam.js?v=51f6ecaa"></script></div></body></html>
+ <script src="exam.js?v=6b857d80"></script></div></body></html>
