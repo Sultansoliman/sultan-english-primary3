@@ -102,7 +102,7 @@ function givenText(q, a) {
 const S = {
   data: null, mode: 'unit', unit: 1, lessons: new Set(),
   from: 5, to: 117, skill: '', want: 10, all: false,
-  list: [], i: 0, answers: [], checked: [], grades: [], scopeText: '', done: false
+  list: [], i: 0, answers: [], checked: [], grades: [], scopeText: '', done: false, runId: null
 };
 
 const $ = id => document.getElementById(id);
@@ -116,11 +116,14 @@ function showView(name) {
 // localStorage holds one snapshot: the scope, the drawn question ids, the answers, which
 // ones were checked, and whether the result sheet is showing. A reload resumes exactly there.
 const SAVE_KEY = 'exam.run.v1';
+const HIST_KEY = 'exam.history.v1';
+const HIST_MAX = 80;
 let storageOK = true;
 
 function snapshot() {
   return {
     v: (S.data && S.data.version) || '',
+    runId: S.runId,
     at: Date.now(),
     scope: { mode: S.mode, unit: S.unit, lessons: [...S.lessons], from: S.from, to: S.to, skill: S.skill, want: S.want, all: S.all },
     text: S.scopeText,
@@ -314,6 +317,7 @@ function beginExam() {
   S.grades = new Array(S.list.length).fill(undefined);
   S.i = 0;
   S.done = false;
+  S.runId = 'r' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
   S.scopeText = scopeText();
   $('exScope').textContent = S.scopeText;
   showView('exam');
@@ -753,6 +757,34 @@ $('next').addEventListener('click', () => {
   else finish();
 });
 
+// ---------- the run log the dashboard reads ----------
+// One compact record per finished run. A reload on the result sheet re-runs finish(),
+// so records are keyed by run id and never counted twice.
+function recordRun(rows) {
+  if (!storageOK) return;
+  try {
+    const raw = localStorage.getItem(HIST_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const id = S.runId || ('r' + Date.now());
+    if (list.some(x => x.id === id)) return;
+    const rec = {
+      id,
+      at: Date.now(),
+      v: (S.data && S.data.version) || '',
+      scope: S.scopeText,
+      mode: S.mode,
+      unit: S.mode === 'unit' ? S.unit : 0,
+      skill: S.mode === 'skill' ? S.skill : '',
+      total: rows.length,
+      auto: rows.filter(r => r.ok !== null).length,
+      correct: rows.filter(r => r.ok === true).length,
+      rows: rows.map(r => ({ i: r.q.id, s: r.q.skill, u: r.q.unit || 0, o: r.ok === null ? null : (r.ok ? 1 : 0) }))
+    };
+    list.push(rec);
+    localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(-HIST_MAX)));
+  } catch (e) { /* storage full or blocked: the exam itself keeps working */ }
+}
+
 // ---------- result sheet ----------
 function skillTitle(id) {
   const s = S.data.skills.find(x => x.id === id);
@@ -853,6 +885,7 @@ function finish() {
   body.appendChild(el('div', 'foot', 'الامتحان ده اتولّد من بنك الأسئلة على منهج كتاب الوزارة. إجاباتك محفوظة على جهازك بس — لو الصفحة اتقفلت ترجع تلاقي الامتحان والنتيجة زي ما هما. مفيش حاجة بتتبعت لأي مكان.'));
   res.appendChild(body);
   S.done = true;
+  recordRun(rows);
   showView('result');
   save();
 }
@@ -924,6 +957,7 @@ function tryResume() {
   S.grades = (saved.grades || []).slice(0, S.list.length).map(g => g || undefined);
   while (S.grades.length < S.list.length) S.grades.push(undefined);
   S.scopeText = saved.text || scopeText();
+  S.runId = saved.runId || null;
   S.done = !!saved.done;
   $('exScope').textContent = S.scopeText;
   if (S.done) { finish(); return true; }
@@ -985,6 +1019,22 @@ fetch('exam-data.json')
       $('skillSel').value = S.skill;
     }
     refresh();
+    const wantSkill = new URLSearchParams(location.search).get('skill');
+    const known = wantSkill && d.skills && d.skills.some(x => x.id === wantSkill);
+    if (known) {
+      const saved = readSave();
+      const paused = usable(saved) && !saved.done;
+      S.mode = 'skill';
+      S.skill = wantSkill;
+      syncPicker();
+      if (!paused) { beginExam(); return; }
+      paintResume();
+      const box = $('resume');
+      const note = el('div', 'rsub', 'فيه امتحان متوقف — كمّله أو امسحه الأول، وبعدين ابدأ امتحان المهارة دي.');
+      box.firstChild.appendChild(note);
+      showView('pick');
+      return;
+    }
     if (!tryResume()) paintResume();
   })
   .catch(() => {
