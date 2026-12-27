@@ -227,3 +227,150 @@ tr:last-child td{border-bottom:none}
  .appbar{padding:10px 18px;font-size:14px}
  .appbar a{padding:7px 14px}
 }
+/* ---------- wide screens: the whole page, bigger type ---------- */
+@media (min-width:900px){
+ .qside{min-width:0}
+ .pline{font-size:17px;line-height:2}
+ .ptitle{font-size:19px}
+ .pword{font-size:16px}
+ #qhost.haspass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+ #qhost.haspass .passage{margin:0;position:sticky;top:66px;max-height:calc(100vh - 90px);overflow:auto}
+ #qhost.haspass .qside{min-width:0}
+ #examView .qnav{max-width:620px;margin:14px auto 0}
+ #examView #feedback{max-width:620px;margin-left:auto;margin-right:auto}
+ #qhost.haspass ~ .qnav,#qhost.haspass ~ #feedback{max-width:calc((100% - 18px)/2);margin-inline-start:auto;margin-inline-end:0}
+ .wrap{max-width:1200px}
+ .top{padding:26px 40px 30px}
+ .top h1{font-size:30px}
+ .top .sub{font-size:16px}
+ .top .crumb{font-size:14px}
+ .pill{font-size:14px;padding:6px 16px}
+ .pill .pf b{font-size:15px}
+ .pill .plab{font-size:13px}
+ .body{padding:26px 40px 64px}
+ .lead{font-size:16px;padding:14px 18px}
+ h2{font-size:21px}
+ h2 .n{width:30px;height:30px;font-size:16px}
+ table{font-size:15px}
+ th{font-size:14px;padding:11px}
+ td{padding:11px}
+ .card{padding:16px}
+ .card .k{font-size:16px}
+ .card .v{font-size:17px;line-height:1.95}
+ .card .a{font-size:15px}
+ .dlg .row{font-size:16.5px;padding:11px 16px}
+ .dlg .who{min-width:56px}
+ .dlg .ar{font-size:14px;min-width:120px}
+ .note{font-size:15.5px;padding:14px 16px}
+ .acts{font-size:15px;padding:14px 16px}
+ .acts span{font-size:13.5px}
+ .grm{padding:16px}
+ .grm .h{font-size:17px}
+ .grm .s{font-size:14px}
+ .grm .i{font-size:15.5px}
+ .grm td{font-size:14.5px}
+ .grm ul{font-size:14.5px}
+ .txt{padding:16px}
+ .txt .lab{font-size:13px}
+ .txt .en{font-size:17.5px;line-height:2}
+ .txt .ar{font-size:14.5px}
+ .self{padding:16px;font-size:15px}
+ .self b{font-size:15.5px}
+ .ex{padding:16px}
+ .ex .bank{font-size:14px}
+ .exl{font-size:15.5px}
+ .nav a{font-size:15px;padding:13px}
+ .u{padding:16px}
+ .u .num{width:52px;height:52px;font-size:21px;border-radius:14px}
+ .u .t{font-size:17px}
+ .u .m{font-size:14px}
+ .u .go{font-size:14px}
+ .lsn{font-size:15.5px;padding:11px 14px;margin:0}
+ .lsn i{font-size:13px}
+ .foot{font-size:13px}
+ /* home: two unit cards per row */
+ .body.home{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+ .body.home>.lead,.body.home>.bankcta,.body.home>h2,.body.home>.foot{grid-column:1/-1}
+ .hero{padding:30px 40px 32px}
+ .hero h1{font-size:34px}
+ .hero .sub{font-size:17px}
+ .hero .kicker{font-size:13.5px}
+ .hero .chips span{font-size:13.5px;padding:6px 14px}
+ .bankcta{padding:18px 20px}
+ .bankcta .t{font-size:18px}
+ .bankcta .m{font-size:14px}
+ .bankcta .go{font-size:14px;padding:7px 15px}
+ /* unit page */
+ .body.unit{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;align-items:start}
+ .body.unit>*{margin:0}
+ .body.unit>h2,.body.unit>table,.body.unit>.card,.body.unit>.self,.body.unit>.bankcta,.body.unit>.grm,.body.unit>.nav,.body.unit>.foot{grid-column:1/-1}
+ /* lesson + review: two columns of sections */
+ .body.lesson,.body.review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+ .body.lesson>.lead,.body.review>.lead,.body.lesson>.nav,.body.review>.nav,.body.lesson>.foot,.body.review>.foot,.body.review>.note{grid-column:1/-1}
+ .sec{min-width:0}
+ .sec>h2{margin-top:0}
+ /* bank index */
+ .body.bankhome>.bankcta{max-width:none}
+ .banku .blist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .banku{padding:16px}
+ .brow{font-size:14.5px;padding:11px 13px}
+ .banku .ut{font-size:17px}
+ .banku .um{font-size:13.5px}
+ /* practice + exam question area */
+ .qbarwrap{padding:13px 16px 14px}
+ .qbar{font-size:19px}
+ .qbar .num{font-size:24px;min-width:2em}
+ .qbar .s{font-size:14.5px}
+ .qhead{padding:13px 16px}
+ .qinstr{font-size:17px}
+ .qinstr-en{font-size:14px}
+ .qpage,.qtype{font-size:13px}
+ .qhint{font-size:14.5px}
+ .qhint.pick{font-size:15px}
+ .qhint2{font-size:14.5px}
+ .anslab{font-size:15px}
+ .qstem{font-size:22px;padding:20px;line-height:1.9}
+ .opt{font-size:19px;padding:16px;border-radius:16px}
+ .opt .letter{width:32px;height:32px;font-size:15px}
+ .qinput{font-size:20px;padding:16px}
+ .qtext{min-height:130px}
+ .qline{font-size:17px}
+ .pgap{width:52px;height:58px;font-size:26px}
+ .pch{font-size:28px}
+ .tile{width:46px;height:52px;font-size:22px}
+ .qsel{font-size:16px}
+ .orditem,.mitem{font-size:16px}
+ .qnav button{font-size:17px;padding:17px}
+ .fb{font-size:15.5px;padding:16px}
+ .fb .fbtitle{font-size:17px}
+ .checklist{font-size:14.5px}
+ .selfmark button{font-size:15px;padding:14px}
+ .bankend{font-size:15px}
+ .body.practice>#qhost{max-width:960px;margin-inline:auto}
+ .body.practice>.qnav,.body.practice>#feedback{max-width:960px;margin-inline:auto}
+ .body.practice>#qhost.haspass{max-width:none}
+ /* exam extras */
+ #examView .body{max-width:1040px;margin:0 auto}
+ #pickView .body{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+ #pickView .avail,#pickView #start{grid-column:1/-1}
+ #pickView #start{max-width:520px}
+ #resultView .body{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
+ #resultView .card.resmain{grid-column:1;grid-row:1}
+ #resultView .card.resmain.full{grid-column:1/-1}
+ #resultView .card.resside{grid-column:2;grid-row:1}
+ #resultView .qnav,#resultView .foot{grid-column:1/-1}
+ .rrow .rq{font-size:15px}
+ .rrow .ra,.rrow .rc{font-size:14px}
+ .rrow .rh{font-size:13px}
+ .seg button{font-size:15.5px;padding:12px}
+ .chips button{font-size:15px;padding:10px 16px}
+ .lrow{font-size:15px;padding:11px 13px}
+ #skillSel{font-size:16px;padding:14px}
+ .pnum{font-size:15px}
+ .pnum input{font-size:17px;padding:11px}
+ .avail{font-size:15.5px}
+ #start{font-size:17px;padding:18px}
+ .ghostbtn{font-size:15px}
+ .h1x{font-size:26px}
+ .examcta .t{font-size:18px}
+}

@@ -134,13 +134,15 @@ function passageEl(q) {
     const q = qs[i];
     setCount(i + 1, qs.length);
     barScore.textContent = 'صح ' + arn(solved);
-    if (q.passage) host.appendChild(passageEl(q));
-    host.appendChild(head(q));
+    host.classList.toggle('haspass', !!q.passage);
+    const into = q.passage ? el('div', 'qside') : host;
+    if (q.passage) { host.appendChild(passageEl(q)); host.appendChild(into); }
+    into.appendChild(head(q));
     state = { q, answered: false, correct: false, reveal: revealNow };
 
     if (q.type === 'choose') {
       const stem = el('div', 'qstem', q.q);
-      host.appendChild(stem);
+      into.appendChild(stem);
       const list = el('div', 'opts');
       q.options.forEach((opt, idx) => {
         const b = el('button', 'opt');
@@ -158,15 +160,15 @@ function passageEl(q) {
         });
         list.appendChild(b);
       });
-      host.appendChild(list);
+      into.appendChild(list);
     }
 
     if (q.type === 'answer' || q.type === 'rewrite') {
-      if (q.q) host.appendChild(el('div', 'qstem', q.q));
+      if (q.q) into.appendChild(el('div', 'qstem', q.q));
       const lines = q.type === 'rewrite' ? q.lines : [null];
       state.inputs = [];
       lines.forEach((line, li) => {
-        if (line) host.appendChild(el('div', 'qline', line));
+        if (line) into.appendChild(el('div', 'qline', line));
         const inp = el('input', 'qinput');
         inp.type = 'text';
         inp.dir = 'ltr';
@@ -174,19 +176,19 @@ function passageEl(q) {
         inp.autocorrect = 'off';
         inp.spellcheck = false;
         inp.placeholder = 'اكتب إجابتك بالإنجليزي هنا';
-        host.appendChild(inp);
+        into.appendChild(inp);
         state.inputs.push(inp);
       });
       btnCheck.hidden = false;
     }
 
     if (q.type === 'write') {
-      host.appendChild(el('div', 'qstem', q.q));
+      into.appendChild(el('div', 'qstem', q.q));
       const ta = el('textarea', 'qinput qtext');
       ta.rows = 3;
       ta.dir = 'ltr';
       ta.placeholder = 'اكتب جملتك هنا';
-      host.appendChild(ta);
+      into.appendChild(ta);
       state.inputs = [ta];
       btnCheck.hidden = true;
       btnReveal.hidden = false;
@@ -214,23 +216,23 @@ function passageEl(q) {
           box.appendChild(el('span', 'pch', ch));
         }
       });
-      host.appendChild(box);
+      into.appendChild(box);
       const hint = el('div', 'qhint', 'الكلمة فيها ' + arn(q.answer.length) + ' حروف. كمّل الحروف الناقصة.');
-      host.appendChild(hint);
+      into.appendChild(hint);
       btnCheck.hidden = false;
     }
 
     if (q.type === 'rearrange_letters') {
       const box = el('div', 'tiles');
       q.scrambled.split('').forEach(ch => box.appendChild(el('span', 'tile', ch)));
-      host.appendChild(box);
+      into.appendChild(box);
       const inp = el('input', 'qinput');
       inp.type = 'text';
       inp.dir = 'ltr';
       inp.placeholder = 'اكتب الكلمة';
       inp.autocapitalize = 'off';
       inp.spellcheck = false;
-      host.appendChild(inp);
+      into.appendChild(inp);
       state.inputs = [inp];
       btnCheck.hidden = false;
     }
@@ -270,9 +272,9 @@ function passageEl(q) {
         });
         pool.appendChild(b);
       });
-      host.appendChild(el('div', 'qhint', 'رتّب: دوس على الجملة عشان تحطها في الترتيب.'));
-      host.appendChild(seqBox);
-      host.appendChild(pool);
+      into.appendChild(el('div', 'qhint', 'رتّب: دوس على الجملة عشان تحطها في الترتيب.'));
+      into.appendChild(seqBox);
+      into.appendChild(pool);
       state.redraw = redraw;
       redraw();
       btnCheck.hidden = false;
@@ -332,10 +334,10 @@ function passageEl(q) {
       };
       state.redraw = redraw;
       wrap.appendChild(left); wrap.appendChild(right);
-      host.appendChild(el('div', 'qhint', 'وصّل الكلمة بمعناها: دوس على الكلمة وبعدين على معناها اللي قصادها.'));
-      host.appendChild(wrap);
-      host.appendChild(el('div', 'qhint2', 'الجوزات اللي وصّلتها:'));
-      host.appendChild(pairsBox);
+      into.appendChild(el('div', 'qhint', 'وصّل الكلمة بمعناها: دوس على الكلمة وبعدين على معناها اللي قصادها.'));
+      into.appendChild(wrap);
+      into.appendChild(el('div', 'qhint2', 'الجوزات اللي وصّلتها:'));
+      into.appendChild(pairsBox);
       redraw();
       btnCheck.hidden = false;
     }
@@ -369,7 +371,7 @@ function passageEl(q) {
         row.appendChild(say);
         box.appendChild(row);
       });
-      host.appendChild(box);
+      into.appendChild(box);
       btnCheck.hidden = false;
     }
 
