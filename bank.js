@@ -13,10 +13,24 @@ export function checkAnswer(q, user) {
   return pool.some(a => u === a || u.includes(a));
 }
 export function checkRewrite(q, user, i) {
-  const want = tidy(q.answer[i] || '');
-  const got = tidy(user);
-  if (!got) return false;
-  return got === want || got.replace(/\.$/, '') === want.replace(/\.$/, '') && got.endsWith('.');
+  const want = words(q.answer[i] || '');
+  return !!want && words(user) === want;
+}
+// A written answer is compared as words, not as surface form: capitals, commas,
+// full stops, question marks and extra spaces never decide whether it is right.
+const words = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+// When the words match but the capitals or punctuation do not, we say so as a note,
+// not as an error.
+export function surfaceNote(wantRaw, gotRaw) {
+  const want = tidy(wantRaw), got = tidy(gotRaw);
+  if (!got || !words(want) || words(want) !== words(got)) return '';
+  const tips = [];
+  if (/^[A-Z]/.test(want) && /^[a-z]/.test(got)) tips.push('أول الجملة بيبدأ بحرف كبير');
+  if (/(^|\s)I(\s|$|[.,!?])/.test(want) && /(^|\s)i(\s|$|[.,!?])/.test(got)) tips.push('I دايمًا بحرف كبير');
+  if (/[.?!]$/.test(want) && !/[.?!]$/.test(got)) tips.push('في الآخر نقطة أو علامة');
+  if (/,/.test(want) && !/,/.test(got)) tips.push('في فاصلة ناقصة');
+  if (/\s{2,}/.test(gotRaw) || gotRaw !== gotRaw.trim()) tips.push('مسافات زيادة');
+  return tips.length ? 'خد بالك: ' + tips.join(' · ') : '';
 }
 export function checkMissing(q, user) {
   const want = q.answer.split('').filter((ch, i) => q.pattern[i] === '_').join('');
@@ -378,7 +392,7 @@ function passageEl(q) {
     btnReveal.textContent = q.type === 'write' ? 'ورّيني الإجابة النموذجية' : 'ورّيني الإجابة';
   }
 
-  function finish(ok) {
+  function finish(ok, note) {
     const q = state.q;
     state.answered = true;
     state.correct = ok;
@@ -387,6 +401,7 @@ function passageEl(q) {
     fb.className = 'fb ' + (ok ? 'good' : 'bad');
     fb.innerHTML = '';
     fb.appendChild(el('div', 'fbtitle', ok ? 'إجابة صح ✓' : 'الإجابة مش صح ✗'));
+    if (note) fb.appendChild(el('div', 'fbnote', note));
     fb.appendChild(el('div', 'fbreason', q.why_ar));
     if (q.type !== 'write') {
       const ansBox = el('div', 'fbans');
@@ -454,15 +469,18 @@ function passageEl(q) {
 
   function doCheck() {
     const q = state.q;
-    let ok = false;
+    let ok = false, note = '';
     if (q.type === 'answer') ok = checkAnswer(q, state.inputs[0].value);
-    else if (q.type === 'rewrite') ok = state.inputs.every((inp, idx) => checkRewrite(q, inp.value, idx));
+    else if (q.type === 'rewrite') {
+      ok = state.inputs.every((inp, idx) => checkRewrite(q, inp.value, idx));
+      if (ok) note = q.answer.map((want, idx) => surfaceNote(want, state.inputs[idx].value)).filter(Boolean)[0] || '';
+    }
     else if (q.type === 'missing_letter') ok = checkMissing(q, state.gaps.map(g => g.value).join(''));
     else if (q.type === 'rearrange_letters') ok = checkRearrange(q, state.inputs[0].value);
     else if (q.type === 'order') ok = checkOrder(q, state.seq);
     else if (q.type === 'match') ok = checkMatch(q, state.pairs);
     else if (q.type === 'dialogue') ok = checkDialogue(q, state.picks.map(s => s.value === '' ? -1 : +s.value));
-    finish(ok);
+    finish(ok, note);
   }
 
   btnCheck.addEventListener('click', doCheck);

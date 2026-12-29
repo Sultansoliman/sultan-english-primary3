@@ -34,10 +34,24 @@ function checkAnswer(q, user) {
   return pool.some(a => u === a || u.includes(a));
 }
 function checkRewrite(q, user, i) {
-  const want = tidy(q.answer[i] || '');
-  const got = tidy(user);
-  if (!got) return false;
-  return got === want || (got.replace(/\.$/, '') === want.replace(/\.$/, '') && got.endsWith('.'));
+  const want = words(q.answer[i] || '');
+  return !!want && words(user) === want;
+}
+// A written answer is compared as words, not as surface form: capitals, commas,
+// full stops, question marks and extra spaces never decide whether it is right.
+const words = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+// When the words match but the capitals or punctuation do not, we say so as a note,
+// not as an error.
+function surfaceNote(wantRaw, gotRaw) {
+  const want = tidy(wantRaw), got = tidy(gotRaw);
+  if (!got || !words(want) || words(want) !== words(got)) return '';
+  const tips = [];
+  if (/^[A-Z]/.test(want) && /^[a-z]/.test(got)) tips.push('أول الجملة بيبدأ بحرف كبير');
+  if (/(^|\s)I(\s|$|[.,!?])/.test(want) && /(^|\s)i(\s|$|[.,!?])/.test(got)) tips.push('I دايمًا بحرف كبير');
+  if (/[.?!]$/.test(want) && !/[.?!]$/.test(got)) tips.push('في الآخر نقطة أو علامة');
+  if (/,/.test(want) && !/,/.test(got)) tips.push('في فاصلة ناقصة');
+  if (/\s{2,}/.test(gotRaw) || gotRaw !== gotRaw.trim()) tips.push('مسافات زيادة');
+  return tips.length ? 'خد بالك: ' + tips.join(' · ') : '';
 }
 function checkMissing(q, gaps) {
   const want = q.answer.split('').filter((ch, i) => q.pattern[i] === '_').join('');
@@ -736,6 +750,10 @@ function showFeedback(q, a) {
   right.appendChild(ltr(correctText(q)));
   fbBox.appendChild(right);
   if (q.why_ar) fbBox.appendChild(el('div', 'fbreason', q.why_ar));
+  if (ok && q.type === 'rewrite') {
+    const notes = q.answer.map((want, i) => surfaceNote(want, (a || [])[i] || '')).filter(Boolean);
+    if (notes.length) fbBox.appendChild(el('div', 'fbnote', notes[0]));
+  }
 }
 
 $('check').addEventListener('click', () => {
@@ -869,6 +887,10 @@ function finish() {
     right.appendChild(document.createTextNode('الصح: '));
     right.appendChild(ltr(correctText(r.q)));
     box.appendChild(right);
+    if (r.ok === true && r.q.type === 'rewrite') {
+      const notes = r.q.answer.map((want, i) => surfaceNote(want, (r.a || [])[i] || '')).filter(Boolean);
+      if (notes.length) box.appendChild(el('div', 'fbnote', notes[0]));
+    }
     card.appendChild(box);
   });
   body.appendChild(card);
