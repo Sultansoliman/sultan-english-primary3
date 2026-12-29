@@ -50,10 +50,20 @@ export function checkDialogue(q, picks) {
   return q.turns.filter(t => t.options).every((t, i) => picks[i] === t.answer);
 }
 
+// ---- bidi: keep English words intact inside Arabic sentences ----
+// Every maximal Latin run becomes <bdi dir="ltr"> so a "?" cannot jump to the front of
+// the run, two English sentences inside one Arabic line cannot swap places, and a word
+// like "&" cannot split "Teamwork & Chores" into two runs.
+const BIDI_RUN = /(?:[([]?[A-Za-z0-9][A-Za-z0-9'\u2019\-.]*)(?:(?:(?:[ \t]*[\/+=&\-\u2013\u2014,:;!?.\u00ab\u00bb()\[\]\"'\u00b7\u2022%\uE000-\uF8FF][ \t]*)+|[ \t]+)?[A-Za-z0-9][A-Za-z0-9'\u2019\-.]*)*[?!.,:;\u00bb)\]]*/g;
+const bidi = s => String(s === undefined || s === null ? '' : s)
+  .replace(/&/g, '\uE000').replace(/</g, '\uE001').replace(/>/g, '\uE002')
+  .replace(BIDI_RUN, m => '<bdi dir="ltr">' + m + '</bdi>')
+  .replace(/\uE000/g, '&amp;').replace(/\uE001/g, '&lt;').replace(/\uE002/g, '&gt;');
+
 function el(tag, cls, text) {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
-  if (text !== undefined) n.textContent = text;
+  if (text !== undefined) n.innerHTML = bidi(text);
   return n;
 }
 

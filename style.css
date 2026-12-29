@@ -42,7 +42,7 @@ tr:last-child td{border-bottom:none}
 .lsn b{color:#075A5C}
 .lsn i{color:#94a3b8;font-style:normal;font-size:11.5px}
 .foot{text-align:center;color:#94a3b8;font-size:11.5px;padding:14px 0 0;line-height:1.8}
-.note b{direction:ltr;unicode-bidi:isolate;display:inline}
+.note b{unicode-bidi:isolate;display:inline}
 /* additions */
 .hero{background:linear-gradient(135deg,#075A5C,#043A3B);color:#fff;padding:22px 18px 24px}
 .hero .kicker{font-size:12px;letter-spacing:.5px;opacity:.85}
@@ -61,14 +61,18 @@ tr:last-child td{border-bottom:none}
 .grm th{background:#d8efe2;color:#0B5132}
 .grm td{font-size:13px}
 .grm td.en{direction:ltr;text-align:left;white-space:normal}
-.grm ul{margin:6px 0 0;padding-inline-start:18px;font-size:12.5px;line-height:1.9;color:#14532d}
+.grm ul{margin:6px 0 0;list-style:none;padding-inline-start:0;font-size:12.5px;line-height:1.9;color:#14532d}
+.grm li{position:relative;padding-right:14px}
+.grm li::before{content:'•';position:absolute;right:0;top:0}
 .txt{background:#E0F2FE;border:1px solid #bae6fd;border-radius:14px;padding:12px;margin:10px 0}
 .txt .lab{font-size:11.5px;font-weight:800;color:#075985;margin-bottom:6px;direction:ltr;text-align:left;unicode-bidi:isolate}
 .txt .en{direction:ltr;text-align:left;font-size:13.5px;line-height:1.9;color:#0c4a6e}
 .txt .ar{font-size:12.5px;color:#075985;margin-top:8px;line-height:1.9;border-top:1px dashed #7dd3fc;padding-top:8px}
 .self{background:#FFF7ED;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin:10px 0;font-size:13px;line-height:2;color:#7c2d12}
 .self b{display:block;margin-bottom:6px;color:#9a3412;font-size:13.5px}
-.self ul{margin:0;padding-inline-start:18px}
+.self ul{margin:0;list-style:none;padding-inline-start:0}
+.self li{position:relative;padding-right:14px}
+.self li::before{content:'•';position:absolute;right:0;top:0}
 /* review exercises */
 .ex{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px;margin:10px 0}
 .ex .bank{direction:ltr;text-align:left;background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;color:#78350f;margin-bottom:8px;line-height:1.9}
