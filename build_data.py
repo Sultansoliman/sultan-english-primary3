@@ -234,6 +234,34 @@ SUBJECT = {
 
 out = ('/* بيانات المادة — تتولد من build_primary3.py. عدّل في المصدر مش هنا. */\n'
        'window.SUBJECT = ' + json.dumps(SUBJECT, ensure_ascii=False, separators=(',', ':')) + ';\n')
+# حماية: صفحات الدروس القديمة بقت تحويلات، فممكن البناء يطلع أجساد فاضية.
+# لو ده حصل، بناخد أجساد الدروس من data.js الموجود بدل ما نمسحها.
+_prev = None
+if os.path.exists('data.js'):
+    try:
+        _txt = open('data.js', encoding='utf-8').read()
+        _prev = json.loads(re.search(r'window\.SUBJECT\s*=\s*(\{.*\});?\s*$', _txt, re.S).group(1))
+    except Exception:
+        _prev = None
+if _prev:
+    _old = {}
+    for _u in _prev.get('units', []):
+        for _l in _u.get('lessons', []):
+            _old[_l['id']] = _l.get('html') or ''
+    reused = 0
+    for _u in SUBJECT['units']:
+        for _l in _u['lessons']:
+            if len(_l.get('html') or '') < 200 and len(_old.get(_l['id']) or '') > 200:
+                _l['html'] = _old[_l['id']]
+                reused += 1
+    if reused:
+        print('WARNING: reused lesson bodies from existing data.js for', reused, 'lessons')
+
+_empty = sum(1 for _u in SUBJECT['units'] for _l in _u['lessons'] if len(_l.get('html') or '') < 200)
+if _empty:
+    raise SystemExit('STOP: %d lesson bodies came out empty — the old lesson pages are redirect stubs now. '
+                     'Use the existing data.js bodies instead of writing.' % _empty)
+
 open('data.js', 'w', encoding='utf-8').write(out)
 
 from collections import Counter
