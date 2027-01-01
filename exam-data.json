@@ -1443,7 +1443,8 @@
    "id": "r1-28",
    "lesson": "r1",
    "page_ar": "٦٤",
-   "frag": "ph"
+   "frag": "ph",
+   "clue": "بتبدأ بـ ph اللي بتنطق /f/"
   },
   {
    "type": "missing_letter",
@@ -1458,7 +1459,8 @@
    "id": "r1-29",
    "lesson": "r1",
    "page_ar": "٦٤",
-   "frag": "wh"
+   "frag": "wh",
+   "clue": "بتبدأ بـ wh اللي بتنطق /w/"
   },
   {
    "type": "missing_letter",
@@ -1473,7 +1475,8 @@
    "id": "r1-30",
    "lesson": "r1",
    "page_ar": "٦٤",
-   "frag": "x"
+   "frag": "x",
+   "clue": "فيها x اللي بتنطق /gz/"
   },
   {
    "type": "missing_letter",
@@ -1488,7 +1491,8 @@
    "id": "r1-31",
    "lesson": "r1",
    "page_ar": "٦٤",
-   "frag": "ck"
+   "frag": "ck",
+   "clue": "بتخلص بـ ck اللي بتنطق /k/"
   },
   {
    "type": "missing_letter",
@@ -1503,7 +1507,8 @@
    "id": "r1-32",
    "lesson": "r1",
    "page_ar": "٦٤",
-   "frag": "ph"
+   "frag": "ph",
+   "clue": "فيها ph اللي بتنطق /f/"
   },
   {
    "type": "missing_letter",
@@ -1518,7 +1523,8 @@
    "id": "r1-33",
    "lesson": "r1",
    "page_ar": "٦٤",
-   "frag": "ss"
+   "frag": "ss",
+   "clue": "بتخلص بحرفين زي بعض ss"
   },
   {
    "type": "choose",
@@ -4795,7 +4801,8 @@
    "id": "u2l2-11",
    "lesson": "u2l2",
    "page_ar": "٣٥",
-   "frag": "x"
+   "frag": "x",
+   "clue": "فيها x اللي بتنطق /gz/"
   },
   {
    "type": "write",
@@ -5078,7 +5085,8 @@
    "id": "u2l3-12",
    "lesson": "u2l3",
    "page_ar": "٣٨",
-   "frag": "ph"
+   "frag": "ph",
+   "clue": "بتبدأ بـ ph اللي بتنطق /f/"
   },
   {
    "type": "missing_letter",
@@ -5093,7 +5101,8 @@
    "id": "u2l3-13",
    "lesson": "u2l3",
    "page_ar": "٣٨",
-   "frag": "ph"
+   "frag": "ph",
+   "clue": "فيها ph في النص اللي بتنطق /f/"
   },
   {
    "type": "rearrange_letters",
@@ -5865,7 +5874,8 @@
    "id": "u3l1-17",
    "lesson": "u3l1",
    "page_ar": "٤٩",
-   "frag": "zz"
+   "frag": "zz",
+   "clue": "بتخلص بحرفين زي بعض zz"
   },
   {
    "type": "missing_letter",
@@ -5880,7 +5890,8 @@
    "id": "u3l1-18",
    "lesson": "u3l1",
    "page_ar": "٤٩",
-   "frag": "ll"
+   "frag": "ll",
+   "clue": "بتخلص بحرفين زي بعض ll"
   },
   {
    "type": "rearrange_letters",
@@ -6188,7 +6199,8 @@
    "id": "u3l2-12",
    "lesson": "u3l2",
    "page_ar": "٥٣",
-   "frag": "ck"
+   "frag": "ck",
+   "clue": "بتخلص بـ ck اللي بتنطق /k/"
   },
   {
    "type": "missing_letter",
@@ -6203,7 +6215,8 @@
    "id": "u3l2-13",
    "lesson": "u3l2",
    "page_ar": "٥٣",
-   "frag": "ck"
+   "frag": "ck",
+   "clue": "بتخلص بـ ck اللي بتنطق /k/"
   },
   {
    "type": "rearrange_letters",
@@ -7756,7 +7769,8 @@
    "id": "u4l2-16",
    "lesson": "u4l2",
    "page_ar": "٧٦",
-   "frag": "ce"
+   "frag": "ce",
+   "clue": "الـ c فيها بتنطق /s/ قبل e"
   },
   {
    "type": "missing_letter",
@@ -7771,7 +7785,8 @@
    "id": "u4l2-17",
    "lesson": "u4l2",
    "page_ar": "٧٦",
-   "frag": "ce"
+   "frag": "ce",
+   "clue": "الـ c فيها بتنطق /s/ قبل e"
   },
   {
    "type": "rearrange_letters",
@@ -8116,7 +8131,8 @@
    "id": "u4l1-22",
    "lesson": "u4l1",
    "page_ar": "٧٣",
-   "frag": "c"
+   "frag": "c",
+   "clue": "الـ c فيها بتنطق /k/"
   },
   {
    "type": "rearrange_letters",
@@ -8145,7 +8161,8 @@
    "id": "u4l1-24",
    "lesson": "u4l1",
    "page_ar": "٧٣",
-   "frag": "c"
+   "frag": "c",
+   "clue": "الـ c فيها بتنطق /k/"
   },
   {
    "type": "choose",
@@ -8502,7 +8519,8 @@
    "id": "u5l2-02",
    "lesson": "u5l2",
    "page_ar": "٨٧",
-   "frag": "g"
+   "frag": "g",
+   "clue": "الـ g فيها بتنطق /g/"
   },
   {
    "type": "missing_letter",
@@ -8517,7 +8535,8 @@
    "id": "u5l2-03",
    "lesson": "u5l2",
    "page_ar": "٨٧",
-   "frag": "g"
+   "frag": "g",
+   "clue": "الـ g فيها بتنطق /g/"
   },
   {
    "type": "rearrange_letters",
@@ -9036,7 +9055,8 @@
    "id": "u5l3-12",
    "lesson": "u5l3",
    "page_ar": "٩٣",
-   "frag": "ge"
+   "frag": "ge",
+   "clue": "الـ g فيها بتنطق /j/ قبل e"
   },
   {
    "type": "missing_letter",
@@ -9051,7 +9071,8 @@
    "id": "u5l3-13",
    "lesson": "u5l3",
    "page_ar": "٩٣",
-   "frag": "ge"
+   "frag": "ge",
+   "clue": "الـ g فيها بتنطق /j/ قبل e"
   },
   {
    "type": "rearrange_letters",
@@ -9950,7 +9971,8 @@
    "id": "u6l2-10",
    "lesson": "u6l2",
    "page_ar": "١٠٥",
-   "frag": "spr"
+   "frag": "spr",
+   "clue": "بتبدأ بـ spr"
   },
   {
    "type": "missing_letter",
@@ -9965,7 +9987,8 @@
    "id": "u6l2-11",
    "lesson": "u6l2",
    "page_ar": "١٠٥",
-   "frag": "str"
+   "frag": "str",
+   "clue": "بتبدأ بـ str"
   },
   {
    "type": "rearrange_letters",
