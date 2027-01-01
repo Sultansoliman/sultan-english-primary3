@@ -124,6 +124,12 @@
  .qstem th,.qstem td,.qcard th,.qcard td{font-size:calc(var(--fs,1) * 20.5px)}
 }
 
+/* دليل سؤال «كمّل الحروف الناقصة» — معنى الكلمة اللي بيحدد الإجابة */
+.qclue{display:inline-block;margin:8px 0 0;padding:5px 12px;border-radius:999px;
+ background:#EAF4F4;border:1px solid #BFDCDC;color:#075A5C;font-weight:800;
+ font-size:calc(var(--fs,1) * 15px);line-height:1.7}
+@media(min-width:900px){.qclue{font-size:calc(var(--fs,1) * 16px)}}
+
 /* نسب ثابتة: توريث الحجم عشان <b> جوه النص ما يفضلش صغير */
 .body.lesson .lead b,.body.lesson .note b,.body.lesson .ex b,.body.lesson td b{font-size:inherit}
 

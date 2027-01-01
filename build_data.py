@@ -10,6 +10,18 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 def ar(n):
     return str(n).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
 
+def missing_frag(pattern, answer):
+    """الحروف الناقصة لوحدها: من الفراغ (__at) والإجابة (what) نطلع wh."""
+    m = re.match(r'^([A-Za-z]*)(_+)([A-Za-z]*)$', str(pattern or ''))
+    if not m:
+        return None
+    pre, _, suf = m.groups()
+    a = str(answer or '')
+    if len(a) > len(pre) + len(suf) and a.lower().startswith(pre.lower()) and a.lower().endswith(suf.lower()):
+        return a[len(pre):len(a) - len(suf)]
+    return None
+
+
 def esc(s):
     return html.escape(str(s or ''), quote=False)
 
@@ -79,8 +91,17 @@ for q in QUESTIONS:
         acc = q.get('accept') or [q['answer']]
         Q.append(dict(base, t='fill', q=pas + esc(q['q']), f=[x for x in acc], ans=q['answer']))
     elif t == 'missing_letter':
-        Q.append(dict(base, t='fill', q='<div class="qask">كمّل الحروف الناقصة وعمل الكلمة</div><div class="qstem2">'
-                      + esc(q['pattern']) + '</div>', f=[q['answer']], ans=q['answer']))
+        # الحروف الناقصة: الإجابة الكاملة والحروف الناقصة لوحدها الاتنين صح،
+        # والدليل (معنى الكلمة بالعربي من جدول مفردات الدرس) بيتكتب فوق الفراغ.
+        acc = [q['answer']]
+        fr = q.get('frag') or missing_frag(q['pattern'], q['answer'])
+        if fr:
+            acc.append(fr)
+        clue = ('<div class="qclue">' + esc(q['clue']) + '</div>') if q.get('clue') else ''
+        Q.append(dict(base, t='fill', pat=q['pattern'],
+                      q='<div class="qask">كمّل الحروف الناقصة وعمل الكلمة</div>' + clue
+                      + '<div class="qstem2">' + esc(q['pattern']) + '</div>',
+                      f=acc, ans=q['answer']))
     elif t == 'rearrange_letters':
         Q.append(dict(base, t='fill', q='<div class="qask">رتّب الحروف وعمل كلمة</div><div class="qstem2">'
                       + esc(q['scrambled']) + '</div>', f=[q['answer']], ans=q['answer']))
