@@ -40,6 +40,8 @@
     '.pb-mark{width:19px;height:19px;border-radius:6px;background:#075A5C;display:grid;place-items:center;flex:none}',
     '.pb-mark svg{width:13px;height:13px;display:block}',
     '.pb-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.pb-name-s{display:none;white-space:nowrap}',
+    '@media(max-width:430px){.pb-name{display:none}.pb-name-s{display:inline}}',
     '.pb-fs{display:flex;gap:4px;flex:none;margin-inline-start:6px}',
     '.pb-fsb{width:26px;height:26px;padding:0;border-radius:8px;border:1px solid #CFDEDC;background:#fff;',
     'color:#075A5C;font-family:inherit;font-size:12px;font-weight:900;line-height:1;',
@@ -96,6 +98,7 @@
         'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</span>' +
       '<span class="pb-name">منصة السلطان التعليمية</span>' +
+      '<span class="pb-name-s">منصة السلطان</span>' +
     '</a>' +
     '<div class="pb-fs" role="group" aria-label="حجم خط الشرح والأسئلة">' +
       '<button class="pb-fsb" type="button" data-fs="-1" aria-label="تصغير خط الشرح والأسئلة" title="خط أصغر">A−</button>' +
