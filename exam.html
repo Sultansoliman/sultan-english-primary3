@@ -1,103 +1,343 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>امتحان مخصص · السلطان · إنجليزي تالتة ابتدائي — الترم الأول</title>
-<meta name="description" content="امتحان إنجليزي مخصص من بنك الأسئلة: اختار النطاق وعدد الأسئلة وخد نتيجة مفصّلة لكل مهارة. من غير حساب.">
+<title>الامتحان · إنجليزي تالتة ابتدائي</title>
+<meta name="description" content="امتحان إنجليزي تالتة ابتدائي على ورقة الوزارة: الأسئلة كلها مخفية الإجابات لحد التسليم، وتصحيح فوري للموضوعي وتقدير ذاتي للمقالي.">
 <meta name="theme-color" content="#075A5C">
-<meta property="og:title" content="امتحان مخصص · السلطان · إنجليزي تالتة ابتدائي — الترم الأول"><meta property="og:description" content="امتحان إنجليزي مخصص من بنك الأسئلة: اختار النطاق وعدد الأسئلة وخد نتيجة مفصّلة لكل مهارة. من غير حساب.">
-<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=d672f073"></head><body>
+<link rel="stylesheet" href="style.css?v=20270101"><link rel="stylesheet" href="app.css?v=20270101"></head>
+<body>
 <header class="appbar">
- <a class="abhome" href="index.html" title="الرئيسية إلى قائمة الوحدات"><span aria-hidden="true">⌂</span><span>الرئيسية</span></a>
- <div class="abtitle">امتحان مخصص</div>
- <a class="abprog" href="progress.html" title="تقدمي — مستواك وإيه اللي محتاج تطوّره"><span aria-hidden="true">📊</span><span class="abprogtxt">تقدمي</span></a>
- <a class="abback" href="bank.html"><span>بنك الأسئلة</span><span aria-hidden="true">→</span></a>
-</header><div class="wrap">
+ <a class="abbtn" href="index.html">☰ المنهج</a>
+ <div class="abtitle" id="abTitle">الامتحان</div>
+ <a href="bank.html">البنك</a>
+</header>
+<div class="main" style="max-width:960px;margin:0 auto;min-height:100vh">
+ <div class="lhead"><div class="lk" id="lk">الامتحان الرسمي</div><h1 id="ph">إنجليزي تالتة ابتدائي</h1>
+  <div class="chips" id="pchips"></div></div>
+ <div class="body" style="padding:14px 12px 40px">
+  <div class="qintro" id="intro"></div>
+  <div id="host"></div>
+ </div>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var S=window.SUBJECT||{}, Q=S.Q||[], E=S.E||[], UNITS=S.units||[], P=S.paper||{};
+var LETTERS=['أ','ب','ج','د','هـ'];
+var FR={0.25:'¼',0.5:'½',0.75:'¾',0.3333:'⅓',0.6667:'⅔'};
+function el(id){return document.getElementById(id);}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function attr(s){return esc(s).replace(/"/g,'&quot;');}
+function norm(s){
+ s=(s||'').toString().toLowerCase();
+ s=s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'');
+ s=s.replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647');
+ s=s.replace(/[\u060C\u061B\u061F.,!?:;()\-_\/"'\u00AB\u00BB]/g,'');
+ s=s.replace(/\s+/g,'').replace(/^\u0627\u0644/,'');
+ return s;
+}
+function shuffle(a){var c=a.slice();for(var i=c.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=c[i];c[i]=c[j];c[j]=t;}return c;}
+function pick(a,n){return shuffle(a).slice(0,n);}
+function mk(x){var r=Math.round(x*100)/100;return FR[r]||(r===Math.round(r)?ar(r):ar(r));}
+function markTxt(x){var r=Math.round(x*10000)/10000;if(FR[r])return FR[r];if(Math.abs(r-Math.round(r))<0.001)return ar(Math.round(r));return ar(Math.round(r*10)/10);}
 
-<style>
-.anslab{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:900;color:#075A5C;margin:14px 0 2px}
-.anslab .pen{font-size:15px}
-.qhint.pick{font-weight:800;color:#075A5C;font-size:13px;margin-top:8px}
-.qinput{font-size:17px}
-.opt .otick{margin-right:auto;font-weight:900;font-size:15px;color:#0B7A4B}
-.opt .otick.bad{color:#B42318}
-.opt.sel{border-color:#075A5C;background:#EAF4F4;box-shadow:0 0 0 3px #075A5C22}
-.opt:not(:disabled):hover{border-color:#1FB5B7}
-#qhost.locked .opt,#qhost.locked .orditem,#qhost.locked .mitem,#qhost.locked .pair{cursor:default}
-#feedback{margin-top:12px}
-/* a saved run, offered back on the picker */
-.resume{background:#EAF4F4;border:1px solid #cfe0e0;border-radius:14px;padding:12px 14px;margin:10px 0 12px}
-.resume .rtitle{font-size:14px;font-weight:900;color:#043A3B}
-.resume .rsub{font-size:12.5px;color:#475569;margin-top:3px;line-height:1.8}
-.resume .rrow2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.resume .rgo{flex:1;min-width:150px;border:none;border-radius:12px;padding:11px;font-family:inherit;font-weight:900;font-size:13.5px;background:#075A5C;color:#fff;cursor:pointer}
-.resume .rdel{flex:1;min-width:130px;border:2px solid #cfe0e0;background:#fff;color:#075A5C;border-radius:12px;padding:10px;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer}
-#fresh.armed{background:#FEF0EE;color:#8a1c12;border-color:#fbd5cf;border-style:solid}
-</style>
- <div id="pickView">
-  <div class="top">
-   <div class="crumb"><a href="index.html" style="color:#fff">الرئيسية</a> · <a href="bank.html" style="color:#fff">بنك الأسئلة</a></div>
-   <h1>امتحان مخصص</h1>
-   <div class="sub">اختار النطاق وعدد الأسئلة، والامتحان يتولّد من بنك الأسئلة. كل سؤال بيتفحص على طول، وفي الآخر نتيجة مفصّلة.</div>
-   <div class="pill"><span class="pf"><b>٤٥٩</b> سؤال</span><span class="psep"></span><span class="pf">من غير حساب</span></div>
-  </div>
-  <div class="body">
-   <div id="resume" hidden></div>
-   <div class="card">
-    <div class="k">١. النطاق</div>
-    <div class="seg" id="modeSeg">
-     <button type="button" data-mode="unit" class="on">وحدة</button>
-     <button type="button" data-mode="lessons">دروس</button>
-     <button type="button" data-mode="pages">صفحات</button>
-     <button type="button" data-mode="skill">مهارة</button>
-    </div>
-    <div class="pane" id="m-unit"><div class="chips" id="unitChips"><button type="button" data-unit="1">الوحدة ١</button><button type="button" data-unit="2">الوحدة ٢</button><button type="button" data-unit="3">الوحدة ٣</button><button type="button" data-unit="4">الوحدة ٤</button><button type="button" data-unit="5">الوحدة ٥</button><button type="button" data-unit="6">الوحدة ٦</button></div></div>
-    <div class="pane" id="m-lessons" hidden>
-     <button type="button" class="ghostbtn" id="lessonsAll">اختار كل الدروس / شيل الكل</button>
-     <div id="lessonList"><div class="lgrp">الوحدة ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Let's Learn Together!</bdi></bdi></div><label class="lrow"><input type="checkbox" value="u1l1"><span>الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Greetings and Introductions</bdi></bdi></span><span class="lc">١٤ سؤال</span></label><label class="lrow"><input type="checkbox" value="u1l2"><span>الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Classroom Rules</bdi></bdi></span><span class="lc">١٥ سؤال</span></label><label class="lrow"><input type="checkbox" value="u1l3"><span>الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Describing People</bdi></bdi></span><span class="lc">٢١ سؤال</span></label><label class="lrow"><input type="checkbox" value="u1l4"><span>الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Daily Routines</bdi></bdi></span><span class="lc">١٥ سؤال</span></label><div class="lgrp">الوحدة ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">My Family and I</bdi></bdi></div><label class="lrow"><input type="checkbox" value="u2l1"><span>الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Meet My Family</bdi></bdi></span><span class="lc">١٨ سؤال</span></label><label class="lrow"><input type="checkbox" value="u2l2"><span>الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Family Traditions and Celebrations</bdi></bdi></span><span class="lc">١٢ سؤال</span></label><label class="lrow"><input type="checkbox" value="u2l3"><span>الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">My Family Helps Me Grow</bdi></bdi></span><span class="lc">١٥ سؤال</span></label><label class="lrow"><input type="checkbox" value="u2l4"><span>الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Jobs in My Family</bdi></bdi></span><span class="lc">١٤ سؤال</span></label><div class="lgrp">الوحدة ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">New Adventures</bdi></bdi></div><label class="lrow"><input type="checkbox" value="u3l1"><span>الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Places Around Me</bdi></bdi></span><span class="lc">٢١ سؤال</span></label><label class="lrow"><input type="checkbox" value="u3l2"><span>الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Egypt's Landmarks</bdi></bdi></span><span class="lc">١٩ سؤال</span></label><label class="lrow"><input type="checkbox" value="u3l3"><span>الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Map It Out</bdi></bdi></span><span class="lc">١٢ سؤال</span></label><label class="lrow"><input type="checkbox" value="u3l4"><span>الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">A School Trip to the Zoo</bdi></bdi></span><span class="lc">١٦ سؤال</span></label><div class="lgrp">الوحدة ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Let's Tell Stories!</bdi></bdi></div><label class="lrow"><input type="checkbox" value="u4l1"><span>الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">How We Feel</bdi></bdi></span><span class="lc">٢٥ سؤال</span></label><label class="lrow"><input type="checkbox" value="u4l2"><span>الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">A Helping Hand</bdi></bdi></span><span class="lc">٢٠ سؤال</span></label><label class="lrow"><input type="checkbox" value="u4l3"><span>الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">A Big Win</bdi></bdi></span><span class="lc">١٢ سؤال</span></label><div class="lgrp">الوحدة ٥ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Together Is Better</bdi></bdi></div><label class="lrow"><input type="checkbox" value="u5l1"><span>الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Teamwork &amp; Chores</bdi></bdi></span><span class="lc">١٥ سؤال</span></label><label class="lrow"><input type="checkbox" value="u5l2"><span>الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Teamwork at School</bdi></bdi></span><span class="lc">١٤ سؤال</span></label><label class="lrow"><input type="checkbox" value="u5l3"><span>الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Teamwork in Sports</bdi></bdi></span><span class="lc">١٥ سؤال</span></label><label class="lrow"><input type="checkbox" value="u5l4"><span>الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">I Help My Community!</bdi></bdi></span><span class="lc">١١ سؤال</span></label><div class="lgrp">الوحدة ٦ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Dare to Dream</bdi></bdi></div><label class="lrow"><input type="checkbox" value="u6l1"><span>الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">My Goal, My Dream</bdi></bdi></span><span class="lc">١٥ سؤال</span></label><label class="lrow"><input type="checkbox" value="u6l2"><span>الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">A Day To Remember</bdi></bdi></span><span class="lc">١٦ سؤال</span></label><label class="lrow"><input type="checkbox" value="u6l3"><span>الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">I Did It!</bdi></bdi></span><span class="lc">١١ سؤال</span></label><label class="lrow"><input type="checkbox" value="u6l4"><span>الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Helping Others Succeed</bdi></bdi></span><span class="lc">١٣ سؤال</span></label><div class="lgrp">المراجعات</div><label class="lrow"><input type="checkbox" value="r1"><span><bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Review 1</bdi></bdi> — مراجعة الوحدات ١ و٢ و٣</span><span class="lc">٥٦ سؤال</span></label><label class="lrow"><input type="checkbox" value="r2"><span><bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Review 2</bdi></bdi> — مراجعة الوحدات ٤ و٥ و٦</span><span class="lc">٤٤ سؤال</span></label></div>
-    </div>
-    <div class="pane" id="m-pages" hidden>
-     <div class="pnum">من صفحة <input id="fromPage" type="number" min="1" max="120" value="5" inputmode="numeric"> لصفحة <input id="toPage" type="number" min="1" max="120" value="117" inputmode="numeric"></div>
-     <div class="qhint">أرقام صفحات الكتاب المطبوعة (٥–١١٧).</div>
-    </div>
-    <div class="pane" id="m-skill" hidden>
-     <select id="skillSel"><optgroup label="الوحدة ١ — Let's Learn Together!"><option value="u1l1.vocab.greetings">التحيات والوداع — الدرس ١</option><option value="u1l1.function.introduce">التعريف بالنفس — الدرس ١</option><option value="u1l1.reading.dialogue">المحادثة: تحيات وتعريف — الدرس ١</option><option value="u1l2.vocab.classroom">عبارات الفصل — الدرس ٢</option><option value="u1l2.grammar.imperative">الأمر والنهي والاستئذان — الدرس ٢</option><option value="u1l2.phonics.wh">صوت <bdi dir="ltr">wh</bdi> — الدرس ٢</option><option value="u1l3.vocab.appearance">وصف الشكل — الدرس ٣</option><option value="u1l3.vocab.character">وصف الشخصية — الدرس ٣</option><option value="u1l3.grammar.tobe">فعل الكينونة — الدرس ٣</option><option value="u1l3.writing.am-have"><bdi dir="ltr">I am</bdi> و <bdi dir="ltr">I have</bdi> — الدرس ٣</option><option value="u1l3.reading.mona">قطعة منى — الدرس ٣</option><option value="u1l4.vocab.routines">أفعال الروتين اليومي — الدرس ٤</option><option value="u1l4.vocab.everyday">أفعال يومية — الدرس ٤</option><option value="u1l4.grammar.present-simple">المضارع البسيط والوقت — الدرس ٤</option><option value="u1l4.grammar.third-person-s">إضافة <bdi dir="ltr">s</bdi> مع <bdi dir="ltr">he</bdi> و <bdi dir="ltr">she</bdi> — الدرس ٤</option><option value="u1l4.reading.amir">قطعة أمير — الدرس ٤</option><option value="u1l4.writing.routine">اكتب عن روتينك — الدرس ٤</option></optgroup><optgroup label="الوحدة ٢ — My Family and I"><option value="u2l1.vocab.family">أفراد العيلة — الدرس ١</option><option value="u2l1.grammar.possessive"><bdi dir="ltr">my</bdi> و <bdi dir="ltr">his</bdi> و <bdi dir="ltr">her</bdi> — الدرس ١</option><option value="u2l1.grammar.word-order">ترتيب كلمات الجملة — الدرس ١</option><option value="u2l1.writing.family">اكتب عن عيلتك — الدرس ١</option><option value="u2l2.vocab.celebrations">المناسبات — الدرس ٢</option><option value="u2l2.reading.celebration">المناسبة اللي بتحبها — الدرس ٢</option><option value="u2l2.phonics.x-gz">صوت <bdi dir="ltr">x</bdi> — الدرس ٢</option><option value="u2l3.vocab.help">أفعال المساعدة في العيلة — الدرس ٣</option><option value="u2l3.grammar.third-person">الفعل مع الفاعل المفرد والجمع — الدرس ٣</option><option value="u2l3.reading.nour">قطعة نور — الدرس ٣</option><option value="u2l3.phonics.ph-f">صوت <bdi dir="ltr">ph</bdi> — الدرس ٣</option><option value="u2l4.vocab.jobs">الوظايف — الدرس ٤</option><option value="u2l4.grammar.article-a"><bdi dir="ltr">a</bdi> قبل الوظيفة و <bdi dir="ltr">works at</bdi> — الدرس ٤</option><option value="u2l4.reading.jobs">وصّل الوظيفة باللي بتعمله — الدرس ٤</option><option value="u2l4.writing.job">اكتب عن الوظيفة اللي عايزها — الدرس ٤</option></optgroup><optgroup label="الوحدة ٣ — New Adventures"><option value="u3l1.vocab.places">الأماكن — الدرس ١</option><option value="u3l1.grammar.past-story">أفعال الماضي في القطعة — الدرس ١</option><option value="u3l1.reading.youssef">قطعة يوسف — الدرس ١</option><option value="u3l1.phonics.double">الحروف المضاعفة — الدرس ١</option><option value="u3l2.vocab.landmarks">معالم مصر — الدرس ٢</option><option value="u3l2.grammar.word-order-past">ترتيب جملة الماضي — الدرس ٢</option><option value="u3l2.reading.layla">قطعة ليلى — الدرس ٢</option><option value="u3l2.phonics.ck">صوت <bdi dir="ltr">ck</bdi> — الدرس ٢</option><option value="u3l2.punctuation.basics">علامات الترقيم — الدرس ٢</option><option value="u3l3.grammar.prepositions">حروف الجر — الدرس ٣</option><option value="u3l3.vocab.story">كلمات القطعة — الدرس ٣</option><option value="u3l3.reading.sami">قطعة سامي — الدرس ٣</option><option value="u3l4.vocab.zoo">كلمات رحلة الجنينة — الدرس ٤</option><option value="u3l4.grammar.past-simple">الماضي البسيط — الدرس ٤</option><option value="u3l4.reading.trip">قطعة رحلة المدرسة — الدرس ٤</option><option value="u3l4.writing.past">اكتب جملة في الماضي — الدرس ٤</option></optgroup><optgroup label="الوحدة ٤ — Let's Tell Stories!"><option value="u4l1.vocab.emotions">المشاعر — الدرس ١</option><option value="u4l1.function.feel">السؤال عن الإحساس — الدرس ١</option><option value="u4l1.reading.adam">قصة آدم وعمر — الدرس ١</option><option value="u4l1.grammar.past-simple">الماضي في القصة — الدرس ١</option><option value="u4l1.linking.first-then">كلمات الربط — الدرس ١</option><option value="u4l1.punctuation.period-question">النقطة وعلامة السؤال — الدرس ١</option><option value="u4l1.phonics.hard-c">صوت <bdi dir="ltr">c</bdi> القوي — الدرس ١</option><option value="u4l2.reading.sara">قصة سارة — الدرس ٢</option><option value="u4l2.grammar.past-verbs">أفعال الماضي في القصة — الدرس ٢</option><option value="u4l2.linking.then-but-and"><bdi dir="ltr">then</bdi> و <bdi dir="ltr">but</bdi> و <bdi dir="ltr">and</bdi> — الدرس ٢</option><option value="u4l2.writing.capitals">الحروف الكبيرة والنقطة — الدرس ٢</option><option value="u4l2.phonics.soft-c">صوت <bdi dir="ltr">c</bdi> الناعم — الدرس ٢</option><option value="u4l2.reading.short">قطعة القراءة القصيرة — الدرس ٢</option><option value="u4l3.reading.omar">قصة عمر — الدرس ٣</option><option value="u4l3.grammar.past-choose">اختار فعل الماضي — الدرس ٣</option><option value="u4l3.writing.feelings">اكتب عن إحساسك — الدرس ٣</option><option value="u4l3.linking.word">كلمات الربط في القصة — الدرس ٣</option><option value="u4l3.writing.capitals">الحروف الكبيرة والترقيم — الدرس ٣</option></optgroup><optgroup label="الوحدة ٥ — Together Is Better"><option value="u5l1.vocab.action-verbs">أفعال الحركة — الدرس ١</option><option value="u5l1.reading.mona-karim">قصة منى وكريم — الدرس ١</option><option value="u5l1.writing.helping">اكتب عن المساعدة في البيت — الدرس ١</option><option value="u5l2.phonics.hard-g">صوت <bdi dir="ltr">g</bdi> القوي — الدرس ٢</option><option value="u5l2.reading.salma">قصة سلمى ويوسف — الدرس ٢</option><option value="u5l2.grammar.action-verbs">أفعال الحركة في الجمل — الدرس ٢</option><option value="u5l2.writing.capitals">الحروف الكبيرة والترقيم — الدرس ٢</option><option value="u5l3.reading.match">قصة الماتش — الدرس ٣</option><option value="u5l3.grammar.action-verbs">أفعال الحركة في القصة — الدرس ٣</option><option value="u5l3.reading.order">رتّب الجمل — الدرس ٣</option><option value="u5l3.phonics.soft-g">صوت <bdi dir="ltr">g</bdi> الناعم — الدرس ٣</option><option value="u5l4.vocab.community">المساعدة في الحيّ — الدرس ٤</option><option value="u5l4.function.dialogue">كمّل المحادثة — الدرس ٤</option><option value="u5l4.reading.hady">قصة هادي وسلمى — الدرس ٤</option><option value="u5l4.writing.sentence">اكتب عن فريقك — الدرس ٤</option><option value="u5l3.writing.capitals">الحروف الكبيرة والترقيم — الدرس ٣</option></optgroup><optgroup label="الوحدة ٦ — Dare to Dream"><option value="u6l1.vocab.goals">كلمات الأهداف — الدرس ١</option><option value="u6l1.reading.samer">قصة سامر — الدرس ١</option><option value="u6l1.grammar.present-continuous">المضارع المستمر — الدرس ١</option><option value="u6l1.writing.continuous">اكتب جملة بالمضارع المستمر — الدرس ١</option><option value="u6l2.reading.layla">قصة ليلى — الدرس ٢</option><option value="u6l2.punctuation.choose">علامة الترقيم الصح — الدرس ٢</option><option value="u6l2.phonics.clusters">تلات حروف ساكنة — الدرس ٢</option><option value="u6l2.grammar.continuous">المضارع المستمر في القصة — الدرس ٢</option><option value="u6l2.reading.order">رتّب الجمل — الدرس ٢</option><option value="u6l3.reading.tamer">قصة تامر — الدرس ٣</option><option value="u6l3.writing.story">اكتب قصة عن هدف — الدرس ٣</option><option value="u6l4.reading.yara">قصة يارا — الدرس ٤</option><option value="u6l4.grammar.action-verbs">أفعال الحركة في القصة — الدرس ٤</option><option value="u6l4.writing.capitals">الحروف الكبيرة والترقيم — الدرس ٤</option></optgroup><optgroup label="المراجعات"><option value="r1.vocab.words">المراجعة ١: كلمات — <bdi dir="ltr">Review 1</bdi></option><option value="r1.vocab.odd">المراجعة ١: الكلمة الغريبة — <bdi dir="ltr">Review 1</bdi></option><option value="r1.grammar.sentences">المراجعة ١: كمّل الجمل — <bdi dir="ltr">Review 1</bdi></option><option value="r1.grammar.order">المراجعة ١: الجملة الصح — <bdi dir="ltr">Review 1</bdi></option><option value="r1.phonics.rearrange">المراجعة ١: رتّب الحروف — <bdi dir="ltr">Review 1</bdi></option><option value="r1.phonics.missing">المراجعة ١: الحروف الناقصة — <bdi dir="ltr">Review 1</bdi></option><option value="r1.vocab.blank">المراجعة ١: املا الفراغات — <bdi dir="ltr">Review 1</bdi></option><option value="r1.grammar.prepositions">المراجعة ١: حروف الجر — <bdi dir="ltr">Review 1</bdi></option><option value="r1.writing.landmark">المراجعة ١: اكتب عن معلم زرته — <bdi dir="ltr">Review 1</bdi></option><option value="r1.writing.sentences">المراجعة ١: اكتب جمل — <bdi dir="ltr">Review 1</bdi></option><option value="r1.vocab.emotions">المراجعة ١: اختار الكلمة الصح — <bdi dir="ltr">Review 1</bdi></option><option value="r1.vocab.match">المراجعة ١: وصّل الكلمة بالفعل — <bdi dir="ltr">Review 1</bdi></option><option value="r1.reading.complete">المراجعة ١: كمّل جمل القصة — <bdi dir="ltr">Review 1</bdi></option><option value="r2.vocab.meaning">المراجعة ٢: وصّل الكلمة بمعناها — <bdi dir="ltr">Review 2</bdi></option><option value="r2.phonics.sort">المراجعة ٢: تصنيف الأصوات — <bdi dir="ltr">Review 2</bdi></option><option value="r2.phonics.missing">المراجعة ٢: الحروف الناقصة — <bdi dir="ltr">Review 2</bdi></option><option value="r2.phonics.rearrange">المراجعة ٢: رتّب الحروف — <bdi dir="ltr">Review 2</bdi></option><option value="r2.vocab.feelings">المراجعة ٢: كلمات الإحساس — <bdi dir="ltr">Review 2</bdi></option><option value="r2.grammar.continuous">المراجعة ٢: المضارع المستمر — <bdi dir="ltr">Review 2</bdi></option><option value="r2.linking.words">المراجعة ٢: كلمات الربط — <bdi dir="ltr">Review 2</bdi></option><option value="r2.punctuation.fix">المراجعة ٢: صلّح الترقيم — <bdi dir="ltr">Review 2</bdi></option><option value="r2.grammar.tenses">المراجعة ٢: الماضي والمضارع المستمر — <bdi dir="ltr">Review 2</bdi></option></optgroup></select>
-     <div class="qhint">النطاق هنا أسئلة المهارة دي كلها.</div>
-    </div>
-   </div>
-   <div class="card">
-    <div class="k">٢. عدد الأسئلة</div>
-    <div class="chips" id="countChips">
-     <button type="button" data-n="5">٥</button>
-     <button type="button" data-n="10" class="on">١٠</button>
-     <button type="button" data-n="15">١٥</button>
-     <button type="button" data-n="20">٢٠</button>
-     <button type="button" data-n="30">٣٠</button>
-     <button type="button" data-all="1">كل النطاق</button>
-    </div>
-    <div class="pnum">أو اكتب العدد <input id="countIn" type="number" min="1" max="200" value="10" inputmode="numeric"></div>
-   </div>
-   <div class="avail" id="avail">بيتم تجهيز الأسئلة…</div>
-   <button id="start" type="button" disabled>ابدأ الامتحان</button>
-  </div>
- </div>
- <div id="examView" hidden>
-  <div class="top">
-   <div class="crumb">امتحان مخصص</div>
-   <h1 class="h1x">الامتحان</h1>
-   <div class="sub" id="exScope"></div>
-  </div>
-  <div class="body">
-   <div class="qbarwrap"><div class="qbar"><span id="qcount">سؤال <b class="num">١</b> من <b class="num">١٠</b></span><span class="s">امتحان</span></div><div class="qprog"><i id="qprogfill" style="width:10%"></i></div></div>
-   <div id="qhost"></div>
-   <div class="qnav">
-    <button id="check" type="button">تحقّق من الإجابة</button>
-    <button id="next" type="button" hidden>السؤال اللي بعده</button>
-    <button id="fresh" type="button" class="ghost">امتحان جديد</button>
-   </div>
-   <div id="feedback"></div>
-  </div>
- </div>
- <div id="resultView" hidden></div>
- <script src="exam.js?v=6f13074d"></script></div></body></html>
+/* ---------------- build the paper ---------------- */
+function poolBy(kind,filter){
+ var out=[];
+ Q.forEach(function(q,i){if(q.t===kind&&(!filter||filter(q)))out.push({q:q,i:i});});
+ return out;
+}
+function drawMcq(n,poolName){
+ var f=null;
+ if(poolName==='vocab')f=function(q){return q.l===1;};
+ if(poolName==='grammar')f=function(q){return q.l===2;};
+ return pick(poolBy('mcq',f),n);
+}
+function drawFill(n){return pick(poolBy('fill'),n);}
+function drawEssay(n,poolName){
+ var src=(S[poolName]||[]);
+ if(!src.length)src=E;
+ return pick(src,n);
+}
+var gid=0;
+function addGroup(header,items){
+ gid++;
+ items.forEach(function(it){it.g=gid;});
+ var g={g:gid,header:header,items:items};
+ return g;
+}
+
+function build(){
+ var groups=[], secs=P.sections||[];
+ secs.forEach(function(sec,si){
+  if(sec.kind==='listen'){
+   var sets=(S.listen||[]).slice();
+   if(!sets.length)return;
+   var last='';try{last=localStorage.getItem('paper.lastListen')||'';}catch(e){}
+   var cand=sets.filter(function(s){return s.audio!==last;});
+   if(!cand.length)cand=sets;
+   var st=cand[Math.floor(Math.random()*cand.length)];
+   try{localStorage.setItem('paper.lastListen',st.audio);}catch(e){}
+   var items=[];
+   (st.mcqs||[]).forEach(function(m){
+    items.push({kind:'mcq',marks:sec.mcqMarks||0.5,stem:esc(m.text),opts:m.options,a:m.answerIndex,sec:si});
+   });
+   (st.prompts||[]).forEach(function(p){
+    items.push({kind:'open',marks:sec.openMarks||1,stem:esc(p.text),model:(p.answers||[])[0]||'',sec:si});
+   });
+   groups.push(addGroup({type:'listen',title:'Q'+ar(si+1)+' — الاستماع',instr:'Listen to the text and answer the following questions:',audio:st.audio,note:st.q,marks:sec.marks},items));
+  }else if(sec.kind==='mcq'||sec.kind==='fill'){
+   var items2=[];
+   if(sec.kind==='mcq'){drawMcq(sec.count||4,sec.pool).forEach(function(x){items2.push({kind:'mcq',marks:sec.marks/(sec.count||4),stem:x.q.q,opts:x.q.o,a:x.q.a,p:x.q.p,sec:si});});}
+   else{drawFill(sec.count||4).forEach(function(x){items2.push({kind:'fill',marks:sec.marks/(sec.count||4),stem:x.q.q,f:x.q.f,ans:x.q.ans,p:x.q.p,sec:si});});}
+   groups.push(addGroup({type:'plain',title:sec.title||('Q'+ar(si+1)),instr:sec.instr||'',marks:sec.marks},items2));
+  }else if(sec.kind==='cloze'){
+   var cs=(S.cloze||[]);if(!cs.length)return;
+   var c=cs[Math.floor(Math.random()*cs.length)];
+   var items3=c.ans.map(function(a){
+    return {kind:'fill',marks:sec.marks/c.ans.length,stem:'الفراغ ('+ar(a.n)+')',f:[a.a],ans:a.a,p:c.p,sec:si};
+   });
+   groups.push(addGroup({type:'cloze',title:sec.title||('Q'+ar(si+1)),instr:sec.instr||'Read and complete the text with the words in the box:',text:c.q,box:c.box,marks:sec.marks},items3));
+  }else if(sec.kind==='dialogue'){
+   var ds=(S.dialogues||[]);if(!ds.length)return;
+   var d=ds[Math.floor(Math.random()*ds.length)];
+   var items4=d.ans.map(function(a){
+    return {kind:'fill',marks:sec.marks/d.ans.length,stem:'الفراغ ('+ar(a.n)+')',f:[a.a],ans:a.a,p:d.p,sec:si};
+   });
+   groups.push(addGroup({type:'cloze',title:sec.title||('Q'+ar(si+1)),instr:sec.instr||'Complete the following dialog:',text:d.q,marks:sec.marks},items4));
+  }else if(sec.kind==='reading'){
+   var rs=(S.reading||[]);if(!rs.length)return;
+   var r=rs[Math.floor(Math.random()*rs.length)];
+   var items5=[];
+   (r.mcqs||[]).forEach(function(m){items5.push({kind:'mcq',marks:sec.mcqMarks||0.5,stem:esc(m.q),opts:m.o,a:m.a,p:r.p,sec:si});});
+   (r.opens||[]).forEach(function(o){items5.push({kind:'open',marks:sec.openMarks||1,stem:esc(o.q),model:o.a,p:r.p,sec:si});});
+   groups.push(addGroup({type:'passage',title:sec.title||('Q'+ar(si+1)),instr:sec.instr||'Read the following text, then answer the questions:',passage:r.passage,marks:sec.marks},items5));
+  }else if(sec.kind==='story'){
+   var stf=(S.story&&S.story.tf)||[], sop=(S.story&&S.story.open)||[];
+   var items6=[];
+   pick(stf,4).forEach(function(t){items6.push({kind:'tf',marks:sec.mcqMarks||0.25,stem:esc(t.q),a:t.a,sec:si});});
+   pick(sop,2).forEach(function(o){items6.push({kind:'open',marks:sec.openMarks||1,stem:esc(o.q),model:o.a,sec:si});});
+   groups.push(addGroup({type:'plain',title:sec.title||('Q'+ar(si+1)),instr:sec.instr||'Answer the following questions:',marks:sec.marks},items6));
+  }else if(sec.kind==='essay'){
+   var items7=drawEssay(sec.count||1,sec.pool).map(function(x){
+    return {kind:'open',marks:sec.marks/(sec.count||1),stem:esc(x.q),model:x.a,p:x.p,sec:si};
+   });
+   groups.push(addGroup({type:'plain',title:sec.title||('Q'+ar(si+1)),instr:sec.instr||'',marks:sec.marks},items7));
+  }
+ });
+ // flatten
+ var items=[];
+ groups.forEach(function(g){g.items.forEach(function(it){it.g=g.g;items.push(it);});});
+ return {groups:groups,items:items};
+}
+
+/* ---------------- state ---------------- */
+var paper=null, ans={}, self={}, submitted=false, left=(P.minutes||60)*60, timer=null;
+var TOTAL=P.total||0;
+
+function totalMarks(){
+ var t=0;paper.items.forEach(function(it){t+=it.marks;});return Math.round(t*100)/100;
+}
+
+function renderIntro(){
+ el('intro').innerHTML='<div class="t">'+esc(P.title||(S.title+' — الامتحان'))+'</div>'
+  +'<div class="m">الورقة فيها '+ar(paper.items.length)+' سؤال في '+ar(P.minutes||60)+' دقيقة، ومجموعها '+markTxt(totalMarks())+' درجة. '
+  +'مفيش إجابة أو تصحيح بيظهر قبل التسليم. الموضوعي بيتصحح لوحده، والمقالي إنت اللي بتقدّره على الإجابة النموذجية بعد التسليم.</div>'
+  +'<div class="row"><button class="bigbtn teal" data-act="start">ابدأ الامتحان</button></div>';
+ el('pchips').innerHTML='<span>'+ar(paper.items.length)+' سؤال</span><span>'+ar(P.minutes||60)+' دقيقة</span><span>'+markTxt(totalMarks())+' درجة</span>';
+ el('host').innerHTML='';
+}
+
+function renderPaper(){
+ var h='<div class="tbar" style="border-radius:14px;margin-bottom:10px"><span class="tb1">'+esc(P.title||'الامتحان')+'</span>'
+  +'<span class="tb2" id="clock">'+ar(Math.floor(left/60))+':'+('0'+ar(left%60)).slice(-2)+'</span>'
+  +'<span class="tbprog"><i id="tp" style="width:0"></i></span></div>';
+ paper.groups.forEach(function(g,gi){
+  h+='<div class="psec"><div class="psech"><b>'+esc(g.header.title)+'</b>'+(g.header.marks?' <i>('+markTxt(g.header.marks)+' درجة)</i>':'')+'</div>'
+   +(g.header.instr?'<div class="psecin">'+esc(g.header.instr)+'</div>':'');
+  if(g.header.audio){
+   h+='<div class="card" style="margin:8px 0"><audio id="au'+g.g+'" controls preload="none" src="'+attr(g.header.audio)+'" style="width:100%"></audio>'
+    +'<div class="row" style="margin-top:6px"><button class="bigbtn teal" data-play="'+g.g+'">اسمعه (مرتين بس)</button>'
+    +'<span class="cnt" id="pl'+g.g+'">فاضل تشغيلتين</span></div></div>';
+  }
+  if(g.header.box)h+='<div class="qbox">صندوق الكلمات: <b>'+esc(g.header.box)+'</b></div>';
+  if(g.header.passage)h+='<div class="passagebox">'+esc(g.header.passage)+'</div>';
+  if(g.header.text)h+='<div class="passagebox" style="white-space:pre-wrap">'+esc(g.header.text)+'</div>';
+  h+='</div>';
+  g.items.forEach(function(it){
+   var idx=paper.items.indexOf(it);
+   h+=itemHTML(it,idx);
+  });
+ });
+ h+='<div class="tsub"><button class="bigbtn" data-act="submit">سلّم الامتحان</button><span class="cnt" id="cnt">جاوبت ٠</span></div>';
+ el('host').innerHTML=h;
+ updateCnt();
+ window.scrollTo(0,0);
+ startClock();
+}
+
+function itemHTML(it,idx){
+ var h='<div class="qcard" id="qc'+idx+'"><div class="qtop"><span class="qtag">س '+ar(idx+1)+'</span>'
+  +'<span class="qpage">'+markTxt(it.marks)+' درجة'+(it.p?' · الكتاب ص '+ar(it.p):'')+'</span></div>'
+  +'<div class="qstem">'+it.stem+'</div>';
+ if(it.kind==='mcq'){
+  h+='<div class="opts">'+it.opts.map(function(v,oi){
+   return '<button type="button" class="opt" data-i="'+idx+'" data-v="'+oi+'"><span class="letter">'+LETTERS[oi]+'</span><span class="otext">'+v+'</span></button>';
+  }).join('')+'</div>';
+ }else if(it.kind==='tf'){
+  h+='<div class="opts"><button type="button" class="opt" data-i="'+idx+'" data-v="0"><span class="letter">✔</span><span class="otext">صواب</span></button>'
+   +'<button type="button" class="opt" data-i="'+idx+'" data-v="1"><span class="letter">✘</span><span class="otext">خطأ</span></button></div>';
+ }else if(it.kind==='fill'){
+  h+='<input class="qinput" data-fill="'+idx+'" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الإجابة هنا">';
+ }else{
+  h+='<textarea class="qinput" data-open="'+idx+'" rows="4" placeholder="اكتب إجابتك هنا"></textarea>';
+ }
+ h+='<div id="fb'+idx+'"></div></div>';
+ return h;
+}
+
+/* ---------------- clock ---------------- */
+function startClock(){
+ if(timer)clearInterval(timer);
+ timer=setInterval(function(){
+  left--;
+  var c=el('clock');
+  if(c)c.textContent=ar(Math.floor(left/60))+':'+('0'+ar(left%60)).slice(-2);
+  if(left<=0){clearInterval(timer);submit(true);}
+ },1000);
+}
+function stopClock(){if(timer){clearInterval(timer);timer=null;}}
+
+function answeredCount(){
+ var n=0;paper.items.forEach(function(it,i){
+  var v=ans[i];
+  if(it.kind==='mcq'||it.kind==='tf'){if(typeof v==='number')n++;}
+  else if(v&&String(v).trim())n++;
+ });return n;
+}
+function updateCnt(){
+ var c=el('cnt'),p=el('tp');if(!c)return;
+ var n=answeredCount();
+ c.textContent='جاوبت '+ar(n)+' من '+ar(paper.items.length);
+ if(p)p.style.width=Math.round(n/paper.items.length*100)+'%';
+}
+
+/* ---------------- submit & mark ---------------- */
+function submit(auto){
+ if(submitted)return;
+ var n=answeredCount();
+ if(!auto&&n<paper.items.length&&!window.confirm('جاوبت '+n+' من '+paper.items.length+' سؤال. لو سلّمت دلوقتي الأسئلة الفاضية بتاخد صفر. تسلم؟'))return;
+ submitted=true;stopClock();
+ var autoScore=0,autoMax=0,openItems=[];
+ paper.items.forEach(function(it,i){
+  var v=ans[i],ok=false;
+  if(it.kind==='mcq'){ok=(v===it.a);autoMax+=it.marks;if(ok)autoScore+=it.marks;}
+  else if(it.kind==='tf'){ok=(typeof v==='number')&&((v===0)===it.a);autoMax+=it.marks;if(ok)autoScore+=it.marks;}
+  else if(it.kind==='fill'){ok=!!(v&&it.f&&it.f.some(function(a){return norm(a)===norm(v);}));autoMax+=it.marks;if(ok)autoScore+=it.marks;}
+  else{openItems.push({i:i,it:it});}
+  it._ok=ok;
+ });
+ renderResult(autoScore,autoMax,openItems);
+}
+function renderResult(autoScore,autoMax,openItems){
+ var h='<div class="rbig" id="scoreBox"><div class="sc" id="sc">'+markTxt(autoScore)+' / '+markTxt(autoMax)+'</div>'
+  +'<div class="pc" id="pcv"></div>'
+  +'<div class="pl" id="plv">ده مجموع الأسئلة الموضوعية. المقالية ('+ar(openItems.length)+' سؤال) بتقدّرها بنفسك تحت — أصبت / نص / صفر — والمجموع بيتحدث.</div>'
+  +'<div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'
+  +'<button class="bigbtn teal" data-act="new">امتحان جديد</button><button class="bigbtn ghost" data-act="back">رجوع للمنهج</button></div></div>';
+ h+='<div class="shead" style="padding:14px 4px 4px">راجع كل سؤال</div>';
+ paper.items.forEach(function(it,i){
+  var v=ans[i],right='',cls='';
+  if(it.kind==='mcq'){right=it.opts[it.a];cls=it._ok?'ok':'no';}
+  else if(it.kind==='tf'){right=it.a?'صواب':'خطأ';cls=it._ok?'ok':'no';}
+  else if(it.kind==='fill'){right=it.ans||(it.f?it.f[0]:'');cls=it._ok?'ok':'no';}
+  else{right=it.model||'';cls='';}
+  var given=(it.kind==='mcq')?(typeof v==='number'?it.opts[v]:'—')
+   :(it.kind==='tf')?(typeof v==='number'?(v===0?'صواب':'خطأ'):'—')
+   :(v&&String(v).trim()?v:'—');
+  h+='<div class="qcard"><div class="qtop"><span class="qtag">س '+ar(i+1)+'</span>'
+   +'<span class="qpage">'+markTxt(it.marks)+' درجة</span>'
+   +(it.kind==='open'?'':'<span class="sbadge '+(it._ok?'ok':'no')+'">'+(it._ok?'صح':'غلط')+'</span>')+'</div>'
+   +'<div class="qstem">'+it.stem+'</div>'
+   +'<div class="ansline"><b>إجابتك:</b> '+esc(given)+'</div>'
+   +'<div class="ansline ok"><b>'+(it.kind==='open'?'الإجابة النموذجية':'الإجابة الصح')+':</b> '+esc(right)+'</div>';
+  if(it.kind==='open'){
+   h+='<div class="row" style="margin-top:8px" id="sm'+i+'"><span class="cnt">قدّر إجابتك:</span>'
+    +'<button class="bigbtn teal" data-sm="'+i+'" data-v="1">أصبت</button>'
+    +'<button class="bigbtn ghost" data-sm="'+i+'" data-v="0.5">نص الدرجة</button>'
+    +'<button class="bigbtn ghost" data-sm="'+i+'" data-v="0">صفر</button></div>';
+  }
+  h+='</div>';
+ });
+ el('host').innerHTML=h;
+ window.scrollTo(0,0);
+ window.__score={auto:autoScore,autoMax:autoMax,open:openItems};
+ updateScore();
+}
+function updateScore(){
+ var sc=window.__score;if(!sc)return;
+ var got=sc.auto;
+ sc.open.forEach(function(o){if(self[o.i]!=null)got+=o.it.marks*self[o.i];});
+ var max=sc.autoMax;
+ sc.open.forEach(function(o){max+=o.it.marks;});
+ var box=el('sc'),pc=el('pcv');
+ if(box)box.textContent=markTxt(got)+' / '+markTxt(max);
+ var pctv=max?Math.round(got/max*100):0;
+ if(pc){pc.className='pc '+(pctv>=50?'ok':'no');pc.textContent=ar(pctv)+'٪ — من '+markTxt(max)+' درجة';}
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var opt=t.closest&&t.closest('.opt');
+ if(opt&&paper&&!submitted){
+  var i=+opt.dataset.i;ans[i]=+opt.dataset.v;
+  Array.prototype.forEach.call(opt.parentNode.querySelectorAll('.opt'),function(x){x.classList.remove('on');});
+  opt.classList.add('on');updateCnt();return;
+ }
+ var pl=t.closest&&t.closest('[data-play]');
+ if(pl&&paper&&!submitted){
+  var g=pl.dataset.play,a=el('au'+g),c=el('pl'+g);
+  var plays=+(c.dataset.n||0);
+  if(plays>=2){return;}
+  plays++;c.dataset.n=plays;
+  c.textContent=plays>=2?'مفيش تشغيل تاني':'فاضل تشغيل واحدة';
+  if(a){a.currentTime=0;a.play();}
+  return;
+ }
+ var sm=t.closest&&t.closest('[data-sm]');
+ if(sm){
+  var i2=+sm.dataset.sm;self[i2]=+sm.dataset.v;
+  var box=el('sm'+i2);
+  if(box)box.innerHTML='<span class="cnt">'+(self[i2]===1?'أصبت ✔':self[i2]===0.5?'نص الدرجة':'صفر')+'</span>';
+  updateScore();return;
+ }
+ var a2=t.closest&&t.closest('[data-act]');
+ if(!a2)return;
+ var act=a2.dataset.act;
+ if(act==='start'){start();return;}
+ if(act==='submit'){submit(false);return;}
+ if(act==='new'){location.reload();return;}
+ if(act==='back'){location.href='index.html';return;}
+});
+document.addEventListener('input',function(e){
+ var t=e.target;
+ if(t.dataset&&t.dataset.fill!=null&&!submitted){ans[+t.dataset.fill]=t.value;updateCnt();}
+ if(t.dataset&&t.dataset.open!=null&&!submitted){ans[+t.dataset.open]=t.value;updateCnt();}
+});
+
+function start(){
+ paper=build();
+ ans={};self={};submitted=false;left=(P.minutes||60)*60;
+ el('intro').innerHTML='';
+ renderPaper();
+}
+
+paper=build();
+renderIntro();
+})();
+</script>
+</body></html>

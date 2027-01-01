@@ -1,66 +1,234 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بنك الأسئلة · السلطان · إنجليزي تالتة ابتدائي — الترم الأول</title>
-<meta name="description" content="بنك أسئلة تفاعلي على منهج إنجليزي الصف الثالث الابتدائي الترم الأول: 459 سؤال على كل درس.">
+<title>بنك الأسئلة · إنجليزي تالتة ابتدائي</title>
+<meta name="description" content="بنك أسئلة إنجليزي تالتة ابتدائي: كل أسئلة الكتاب بأنواعها، بإجابة فورية ورقم صفحة الكتاب. من غير حساب.">
 <meta name="theme-color" content="#075A5C">
-<meta property="og:title" content="بنك الأسئلة · السلطان · إنجليزي تالتة ابتدائي — الترم الأول"><meta property="og:description" content="بنك أسئلة تفاعلي على منهج إنجليزي الصف الثالث الابتدائي الترم الأول: 459 سؤال على كل درس.">
-<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=d672f073"></head><body>
+<link rel="stylesheet" href="style.css?v=20270101"><link rel="stylesheet" href="app.css?v=20270101"></head>
+<body>
 <header class="appbar">
- <a class="abhome" href="index.html" title="الرئيسية إلى قائمة الوحدات"><span aria-hidden="true">⌂</span><span>الرئيسية</span></a>
+ <a class="abbtn" href="index.html">☰ المنهج</a>
  <div class="abtitle">بنك الأسئلة</div>
- <a class="abprog" href="progress.html" title="تقدمي — مستواك وإيه اللي محتاج تطوّره"><span aria-hidden="true">📊</span><span class="abprogtxt">تقدمي</span></a>
- <span class="abback ph"></span>
-</header><div class="wrap">
- <div class="top">
-  <div class="crumb"><a href="index.html" style="color:#fff">الرئيسية</a></div>
-  <h1>بنك الأسئلة</h1>
-  <div class="sub">اختار الوحدة أو الدرس، وحل سؤال ورا سؤال. كل سؤال بيقولك صح ولا غلط على طول، وبيوريك الإجابة والسبب.</div>
-  <div class="pill"><span class="pf"><b>٤٥٩</b> سؤال</span><span class="psep"></span><span class="pf"><b>٢٥</b> درس</span><span class="psep"></span><span class="pf">من غير حساب</span></div>
+ <a href="exam.html">الامتحان</a>
+</header>
+<div class="main" style="max-width:900px;margin:0 auto;min-height:100vh">
+ <div class="lhead"><div class="lk">بنك الأسئلة</div><h1>إنجليزي تالتة ابتدائي — كل الأسئلة</h1>
+  <div class="chips" id="topChips"></div></div>
+ <div class="body" style="padding:14px 12px 40px">
+  <div class="qintro" id="pick">
+   <div class="t">اختار النطاق</div>
+   <div class="m">الأسئلة كلها من كتاب الوزارة، وكل سؤال مكتوب معاه رقم صفحة الكتاب. الإجابة بتظهر على طول بعد ما تجاوب.</div>
+   <div class="cform">
+    <label for="scope">النطاق</label>
+    <select id="scope"></select>
+    <label>نوع الأسئلة</label>
+    <div class="chips" id="modeChips">
+     <button type="button" data-m="all" class="on">الكل</button>
+     <button type="button" data-m="obj">موضوعي</button>
+     <button type="button" data-m="ess">مقالي</button>
+    </div>
+    <div class="row"><button class="bigbtn teal" id="start">ابدأ</button></div>
+   </div>
+  </div>
+  <div id="host"></div>
  </div>
- <div class="body bankhome">
-  <div class="lead">كل الأسئلة من الكتاب أو على شاكلته، وكل سؤال مكتوب جنبه صفحة الكتاب اللي هو منها. مفيش حاجة بتتسجل: تقفل الصفحة وترجع تبدأ من الأول عادي.</div>
-  <a class="bankcta examcta" href="exam.html">
-   <div class="big">🧾</div>
-   <div><div class="t">امتحان مخصص من نفس البنك</div>
-   <div class="m">اختار النطاق وعدد الأسئلة، وخد نتيجة مفصّلة لكل مهارة.</div></div>
-   <div class="go">افتح ←</div></a>
-  <div class="banku" id="u1">
-     <div class="uh"><div class="num">١</div>
-      <div><div class="ut">الوحدة ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Let's Learn Together!</bdi></bdi></div>
-      <div class="um"><b>٤</b> دروس <span class="psep"></span> <b>٦٥</b> سؤال <span class="psep"></span> صفحات الكتاب <b>٥–٢٦</b></div></div></div>
-     <div class="blist"><a class="brow" href="bank/u1l1.html">الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Greetings and Introductions</bdi></bdi><span class="bc">١٤ سؤال</span></a><a class="brow" href="bank/u1l2.html">الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Classroom Rules</bdi></bdi><span class="bc">١٥ سؤال</span></a><a class="brow" href="bank/u1l3.html">الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Describing People</bdi></bdi><span class="bc">٢١ سؤال</span></a><a class="brow" href="bank/u1l4.html">الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Daily Routines</bdi></bdi><span class="bc">١٥ سؤال</span></a></div></div>
-<div class="banku" id="u2">
-     <div class="uh"><div class="num">٢</div>
-      <div><div class="ut">الوحدة ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">My Family and I</bdi></bdi></div>
-      <div class="um"><b>٤</b> دروس <span class="psep"></span> <b>٥٩</b> سؤال <span class="psep"></span> صفحات الكتاب <b>٢٧–٤٢</b></div></div></div>
-     <div class="blist"><a class="brow" href="bank/u2l1.html">الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Meet My Family</bdi></bdi><span class="bc">١٨ سؤال</span></a><a class="brow" href="bank/u2l2.html">الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Family Traditions and Celebrations</bdi></bdi><span class="bc">١٢ سؤال</span></a><a class="brow" href="bank/u2l3.html">الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">My Family Helps Me Grow</bdi></bdi><span class="bc">١٥ سؤال</span></a><a class="brow" href="bank/u2l4.html">الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Jobs in My Family</bdi></bdi><span class="bc">١٤ سؤال</span></a></div></div>
-<div class="banku" id="u3">
-     <div class="uh"><div class="num">٣</div>
-      <div><div class="ut">الوحدة ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">New Adventures</bdi></bdi></div>
-      <div class="um"><b>٤</b> دروس <span class="psep"></span> <b>٦٨</b> سؤال <span class="psep"></span> صفحات الكتاب <b>٤٣–٦٦</b></div></div></div>
-     <div class="blist"><a class="brow" href="bank/u3l1.html">الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Places Around Me</bdi></bdi><span class="bc">٢١ سؤال</span></a><a class="brow" href="bank/u3l2.html">الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Egypt's Landmarks</bdi></bdi><span class="bc">١٩ سؤال</span></a><a class="brow" href="bank/u3l3.html">الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Map It Out</bdi></bdi><span class="bc">١٢ سؤال</span></a><a class="brow" href="bank/u3l4.html">الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">A School Trip to the Zoo</bdi></bdi><span class="bc">١٦ سؤال</span></a></div></div>
-<div class="banku" id="u4">
-     <div class="uh"><div class="num">٤</div>
-      <div><div class="ut">الوحدة ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Let's Tell Stories!</bdi></bdi></div>
-      <div class="um"><b>٣</b> دروس <span class="psep"></span> <b>٥٧</b> سؤال <span class="psep"></span> صفحات الكتاب <b>٦٧–٨١</b></div></div></div>
-     <div class="blist"><a class="brow" href="bank/u4l1.html">الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">How We Feel</bdi></bdi><span class="bc">٢٥ سؤال</span></a><a class="brow" href="bank/u4l2.html">الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">A Helping Hand</bdi></bdi><span class="bc">٢٠ سؤال</span></a><a class="brow" href="bank/u4l3.html">الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">A Big Win</bdi></bdi><span class="bc">١٢ سؤال</span></a></div></div>
-<div class="banku" id="u5">
-     <div class="uh"><div class="num">٥</div>
-      <div><div class="ut">الوحدة ٥ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Together Is Better</bdi></bdi></div>
-      <div class="um"><b>٤</b> دروس <span class="psep"></span> <b>٥٥</b> سؤال <span class="psep"></span> صفحات الكتاب <b>٨٢–٩٨</b></div></div></div>
-     <div class="blist"><a class="brow" href="bank/u5l1.html">الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Teamwork &amp; Chores</bdi></bdi><span class="bc">١٥ سؤال</span></a><a class="brow" href="bank/u5l2.html">الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Teamwork at School</bdi></bdi><span class="bc">١٤ سؤال</span></a><a class="brow" href="bank/u5l3.html">الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Teamwork in Sports</bdi></bdi><span class="bc">١٥ سؤال</span></a><a class="brow" href="bank/u5l4.html">الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">I Help My Community!</bdi></bdi><span class="bc">١١ سؤال</span></a></div></div>
-<div class="banku" id="u6">
-     <div class="uh"><div class="num">٦</div>
-      <div><div class="ut">الوحدة ٦ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Dare to Dream</bdi></bdi></div>
-      <div class="um"><b>٤</b> دروس <span class="psep"></span> <b>٥٥</b> سؤال <span class="psep"></span> صفحات الكتاب <b>٩٩–١١٣</b></div></div></div>
-     <div class="blist"><a class="brow" href="bank/u6l1.html">الدرس ١ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">My Goal, My Dream</bdi></bdi><span class="bc">١٥ سؤال</span></a><a class="brow" href="bank/u6l2.html">الدرس ٢ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">A Day To Remember</bdi></bdi><span class="bc">١٦ سؤال</span></a><a class="brow" href="bank/u6l3.html">الدرس ٣ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">I Did It!</bdi></bdi><span class="bc">١١ سؤال</span></a><a class="brow" href="bank/u6l4.html">الدرس ٤ — <bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Helping Others Succeed</bdi></bdi><span class="bc">١٣ سؤال</span></a></div></div>
-  <div class="banku" id="reviews">
-     <div class="uh"><div class="num" style="background:#B45309">م</div>
-      <div><div class="ut">المراجعات</div><div class="um"><b>١٠٠</b> سؤال <span class="psep"></span> صفحات الكتاب <b>٦٣–٦٦ و١١٤–١١٧</b></div></div></div>
-     <div class="blist"><a class="brow" href="bank/r1.html"><bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Review 1</bdi></bdi> — مراجعة الوحدات ١ و٢ و٣<span class="bc">٥٦ سؤال</span></a><a class="brow" href="bank/r2.html"><bdi dir="ltr" style="unicode-bidi:isolate"><bdi dir="ltr">Review 2</bdi></bdi> — مراجعة الوحدات ٤ و٥ و٦<span class="bc">٤٤ سؤال</span></a></div></div>
-  <div class="nav"><a href="index.html">الرئيسية</a></div>
-  <div class="foot">الأسئلة على منهج كتاب الطالب، صفحات ٥–١١٧. الشرح بالمصري من عندنا.</div>
- </div></div></body></html>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var S=window.SUBJECT||{}, Q=S.Q||[], E=S.E||[], UNITS=S.units||[];
+var LETTERS=['أ','ب','ج','د','هـ'];
+var TYPE={mcq:'اختيار من متعدد',tf:'صح أو خطأ',fill:'أكمل',term:'تحديد المصطلح'};
+function el(id){return document.getElementById(id);}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function attr(s){return esc(s).replace(/"/g,'&quot;');}
+function norm(s){
+ s=(s||'').toString().toLowerCase();
+ s=s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'');
+ s=s.replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647');
+ s=s.replace(/[\u060C\u061B\u061F.,!?:;()\-_\/"'\u00AB\u00BB]/g,'');
+ s=s.replace(/\s+/g,'').replace(/^\u0627\u0644/,'');
+ return s;
+}
+function shuffle(a){var c=a.slice();for(var i=c.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=c[i];c[i]=c[j];c[j]=t;}return c;}
+function byId(id){for(var i=0;i<ALL.length;i++)if(ALL[i].id===id)return ALL[i];return null;}
+var ALL=[];UNITS.forEach(function(u){u.lessons.forEach(function(l){l.u=u.n;l.unitId=u.id;ALL.push(l);});});
+
+/* ---- scope select ---- */
+var opts='<option value="all">المنهج كله ('+ar(Q.length+E.length)+' سؤال)</option>';
+UNITS.forEach(function(u){
+ opts+='<option value="u:'+u.id+'">الوحدة '+ar(u.n)+' — '+esc(u.title)+'</option>';
+ u.lessons.forEach(function(l){
+  opts+='<option value="l:'+l.id+'">الوحدة '+ar(u.n)+' · الدرس '+ar(l.n)+' — '+esc(l.title)+'</option>';
+ });
+});
+el('scope').innerHTML=opts;
+/* old bank links (bank/u1l1.html, bank.html#u1) land on the same scope */
+(function(){
+ var h=(location.hash||'').replace(/^#/,'');
+ if(!h)return;
+ var v='';
+ if(/^u\dl\d$/.test(h))v='l:'+h;
+ else if(h==='r1'||h==='r2')v='l:'+h;
+ else if(/^u\d$/.test(h))v='u:'+h;
+ if(v&&document.querySelector('#scope option[value="'+v+'"]'))el('scope').value=v;
+})();
+el('topChips').innerHTML='<span>'+ar(Q.length)+' موضوعي</span><span>'+ar(E.length)+' مقالي</span>';
+
+var mode='all', run=null;
+el('modeChips').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ mode=b.dataset.m;
+ Array.prototype.forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
+});
+
+function pool(){
+ var sc=el('scope').value, out=[];
+ function inScope(it){
+  if(sc==='all')return true;
+  if(sc.indexOf('u:')===0){var u=sc.slice(2);return it.u===+u.slice(1);}
+  var l=byId(sc.slice(2));if(!l)return false;
+  return it.u===l.u&&it.l===l.n;
+ }
+ if(mode!=='ess')Q.forEach(function(q){if(inScope(q))out.push({kind:'q',q:q});});
+ if(mode!=='obj')E.forEach(function(e){if(inScope(e))out.push({kind:'e',q:e});});
+ return out;
+}
+
+function card(it,i,n){
+ var q=it.q,h='';
+ if(it.kind==='q'){
+  h+='<div class="qcard"><div class="qtop"><span class="qtag">س '+ar(i+1)+' · '+TYPE[q.t]+'</span>'
+   +(q.p?'<span class="qpage">الكتاب ص '+ar(q.p)+'</span>':'')+'</div><div class="qstem">'+q.q+'</div>';
+  if(q.t==='mcq'){
+   h+='<div class="opts">'+q.o.map(function(v,oi){
+    return '<button type="button" class="opt" data-i="'+i+'" data-v="'+oi+'"><span class="letter">'+LETTERS[oi]+'</span><span class="otext">'+v+'</span></button>';
+   }).join('')+'</div>';
+  }else if(q.t==='tf'){
+   h+='<div class="opts"><button type="button" class="opt" data-i="'+i+'" data-v="0"><span class="letter">✔</span><span class="otext">صواب</span></button>'
+    +'<button type="button" class="opt" data-i="'+i+'" data-v="1"><span class="letter">✘</span><span class="otext">خطأ</span></button></div>';
+  }else{
+   h+='<input class="qinput" data-i="'+i+'" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الإجابة هنا">'
+    +'<div class="row" style="margin-top:8px"><button class="bigbtn teal" data-check="'+i+'">صحّح</button></div>';
+  }
+  h+='<div id="fb'+i+'"></div></div>';
+ }else{
+  h+='<div class="qcard"><div class="qtop"><span class="qtag">س '+ar(i+1)+' · سؤال مقالي</span>'
+   +(q.p?'<span class="qpage">الكتاب ص '+ar(q.p)+'</span>':'')+'</div>';
+  if(q.passage)h+='<details class="passage"><summary>اقرأ القطعة</summary><div class="ptext">'+q.passage+'</div></details>';
+  h+='<div class="qstem">'+q.q+'</div>'
+   +'<textarea class="qinput" data-ess="'+i+'" rows="3" placeholder="اكتب إجابتك هنا (اختياري)"></textarea>'
+   +'<div class="row" style="margin-top:8px"><button class="bigbtn teal" data-reveal="'+i+'">اعرض الإجابة النموذجية</button></div>'
+   +'<div id="fb'+i+'"></div></div>';
+ }
+ return h;
+}
+
+function draw(){
+ var it=run.items[run.i], h='<div class="tbar" style="border-radius:14px;margin-bottom:10px"><span class="tb1">سؤال '+ar(run.i+1)+' من '+ar(run.items.length)+'</span>'
+  +'<span class="tb2">صحيح '+ar(run.right)+' · غلط '+ar(run.wrong)+'</span><span class="tbprog"><i style="width:'+Math.round(run.i/run.items.length*100)+'%"></i></span></div>';
+ h+=card(it,run.i,run.items.length);
+ el('host').innerHTML=h;
+ el('pick').style.display='none';
+}
+
+function done(){
+ var tot=run.right+run.wrong;
+ var h='<div class="rbig"><div class="sc">'+ar(run.right)+' / '+ar(tot)+'</div>'
+  +'<div class="pc '+(run.right>=tot*0.8?'ok':'no')+'">'+(tot?ar(Math.round(run.right/tot*100))+'٪':'')+'</div>'
+  +'<div class="pl">'+(run.wrong?'فيه '+ar(run.wrong)+' سؤال غلط — تقدر تحلهم تاني لوحدهم.':'كل الأسئلة صح.')+'</div>'
+  +'<div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'
+  +(run.wrong?'<button class="bigbtn teal" data-act="retry">أعد الأسئلة اللي غلطت فيها</button>':'')
+  +'<button class="bigbtn ghost" data-act="again">ابدأ من جديد</button></div></div>';
+ el('host').innerHTML=h;
+ el('pick').style.display='';
+}
+
+function next(){
+ run.i++;
+ if(run.i>=run.items.length){done();return;}
+ draw();
+}
+
+function feedback(it,res){
+ var q=it.q;
+ if(it.kind==='q'){
+  var f=el('fb'+run.i);if(!f)return;
+  var h='<div class="ansline '+(res.ok?'ok':'no')+'"><b>'+(res.ok?'صح':'غلط')+'</b>';
+  if(!res.ok)h+=' · الإجابة الصح: '+esc(res.right);
+  h+='</div>';
+  if(q.r)h+='<div class="whyline"><b>ليه:</b> '+esc(q.r)+'</div>';
+  f.innerHTML=h;
+  if(res.ok)run.right++;else{run.wrong++;run.miss.push(it);}
+  var b=document.createElement('div');
+  b.className='row';b.style.marginTop='10px';
+  b.innerHTML='<button class="bigbtn teal" data-act="next">التالي ←</button>';
+  f.appendChild(b);
+ }else{
+  var f2=el('fb'+run.i);
+  f2.innerHTML='<div class="ansline ok"><b>الإجابة النموذجية:</b>\n'+esc(q.a)+'</div>'
+   +'<div class="row" style="margin-top:8px"><button class="bigbtn teal" data-self="1">أصبت</button>'
+   +'<button class="bigbtn ghost" data-self="0">لم أصيب</button></div>';
+ }
+}
+
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var opt=t.closest&&t.closest('.opt');
+ if(opt&&run&&!run.locked){
+  var i=+opt.dataset.i,v=+opt.dataset.v,q=run.items[i].q,ok;
+  if(q.t==='mcq')ok=v===q.a;else ok=(v===0)===q.a;
+  run.locked=true;
+  Array.prototype.forEach.call(opt.parentNode.querySelectorAll('.opt'),function(x){
+   x.disabled=true;
+   var xv=+x.dataset.v,isRight=(q.t==='mcq')?(xv===q.a):((xv===0)===q.a);
+   if(isRight)x.classList.add('ok');
+   else if(x===opt)x.classList.add('bad');
+  });
+  feedback(run.items[i],{ok:ok,right:q.t==='mcq'?q.o[q.a]:(q.a?'صواب':'خطأ')});
+  return;
+ }
+ var ck=t.closest&&t.closest('[data-check]');
+ if(ck&&run&&!run.locked){
+  var idx=+ck.dataset.check,qq=run.items[idx].q;
+  var inp=document.querySelector('.qinput[data-i="'+idx+'"]');
+  var val=inp?inp.value:'';
+  var ok2=!!(val&&qq.f&&qq.f.some(function(a){return norm(a)===norm(val);}));
+  run.locked=true;if(inp)inp.disabled=true;ck.style.display='none';
+  feedback(run.items[idx],{ok:ok2,right:qq.ans||(qq.f?qq.f[0]:'')});
+  return;
+ }
+ var rv=t.closest&&t.closest('[data-reveal]');
+ if(rv&&run&&!run.locked){run.locked=true;rv.style.display='none';feedback(run.items[+rv.dataset.reveal],{});return;}
+ var sf=t.closest&&t.closest('[data-self]');
+ if(sf&&run){
+  var ok3=sf.dataset.self==='1';
+  if(ok3)run.right++;else{run.wrong++;run.miss.push(run.items[run.i]);}
+  next();return;
+ }
+ var a=t.closest&&t.closest('[data-act]');
+ if(!a)return;
+ if(a.dataset.act==='next'){next();return;}
+ if(a.dataset.act==='retry'){
+  run={items:shuffle(run.miss.slice()),i:0,right:0,wrong:0,miss:[],locked:false};
+  draw();return;
+ }
+ if(a.dataset.act==='again'){
+  run={items:shuffle(pool()),i:0,right:0,wrong:0,miss:[],locked:false};
+  if(!run.items.length){done();return;}
+  draw();return;
+ }
+});
+
+el('start').addEventListener('click',function(){
+ var items=pool();
+ if(!items.length){el('host').innerHTML='<div class="qintro"><div class="t">مفيش أسئلة في النطاق ده</div><div class="m">اختار نطاق تاني.</div></div>';return;}
+ run={items:shuffle(items),i:0,right:0,wrong:0,miss:[],locked:false};
+ draw();
+});
+})();
+</script>
+</body></html>
