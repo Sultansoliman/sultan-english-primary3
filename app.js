@@ -249,7 +249,7 @@ function dashView(){
    +'<div class="dsub muted">نسبة مبدئية من '+ar(d.n)+' سؤال: '+ar(all)+'٪ — مش مستوى، دي حسبة على كام سؤال.</div>'
    +'<a class="dstart" href="#/l/'+ALL[0].id+'/quiz">امتحان كمان</a></div>';
  }else{
-  var band=all<50?{t:'محتاج شغل على الأساسيات',c:'warn'}:all<75?{t:'في الطريق',c:'mid'}:all<90?{t:'مستوى كويس',c:'good'}:{t:'مستوى قوي',c:'top'};
+  var band=all<50?{t:'محتاج شغل على الأساسيات',c:'warn'}:all<75?{t:'في الطريق',c:'mid'}:all<90?{t:'مستوى كويس',c:'good'}:{t:'مستوى قوي',c:'strong'};
   o+='<div class="card dashcard"><div class="k">مستواك دلوقتي</div><div class="dhead"><span class="dlevel '+band.c+'">'+band.t+'</span><span class="dbig">'+ar(all)+'٪</span></div>'
    +dbar(all,band.c)
    +'<div class="dsub">'+ar(d.s)+' صح من '+ar(d.n)+' سؤال في اختبارات الدروس والوحدات'+(d.oldN?'، ومعاهم '+ar(d.oldN)+' إجابة من امتحانات قديمة محفوظة على الجهاز':'')+'.</div>'
