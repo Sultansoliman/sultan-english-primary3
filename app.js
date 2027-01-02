@@ -99,6 +99,8 @@ function renderSide(){
   +'<a class="srow" href="exam.html"><span class="sln">ر</span><span class="st">ترم<small>'+esc(S.examNote||'الامتحان الرسمي ٢٤ سؤال في ساعة')+'</small></span></a>'
   +'<a class="srow" href="bank.html"><span class="sln">؟</span><span class="st">بنك الأسئلة<small>'+esc(S.bankNote||(''+ar(Q.length+E.length)+' سؤال بكل الأنواع'))+'</small></span></a>'
   +'</div>'
+  +'<div class="stests"><div class="shead">تقدمك</div>'
+  +'<a class="srow" href="#/p"><span class="sln">◔</span><span class="st">لوحة تقدمي<small>مستواك ونسبة إنجازك</small></span></a></div>'
   +'<div class="sfoot"><button data-act="reset">مسح التقدم</button></div>';
  el('side').innerHTML=h;
 }
@@ -203,9 +205,94 @@ function homeView(){
   +'<div class="u"><a href="#/t/adaptive"><div class="num" style="background:#4338ca">ت</div><div style="flex:1"><div class="t">اختبار تكيفي</div><div class="m">بيركّز على الأسئلة اللي غلطت فيها قبل كده</div></div><div class="go">ابدأ ←</div></a></div>'
   +'<div class="u"><a href="bank.html"><div class="num" style="background:#B45309">؟</div><div style="flex:1"><div class="t">بنك الأسئلة</div><div class="m">'+ar(Q.length)+' موضوعي + '+ar(E.length)+' مقالي، بتصحيح فوري</div></div><div class="go">افتح ←</div></a></div>'
   +'<div class="u"><a href="exam.html"><div class="num" style="background:#0B7A4B">'+esc(S.examChip||'٢٤')+'</div><div style="flex:1"><div class="t">'+esc(S.homeExamTitle||'الامتحان التجريبي الرسمي')+'</div><div class="m">'+esc(S.homeExam||'٢٤ سؤال في ساعة على مواصفة الورقة')+'</div></div><div class="go">ابدأ ←</div></a></div>'
+  +'<div class="u"><a href="#/p"><div class="num" style="background:#0F4C81">◔</div><div style="flex:1"><div class="t">لوحة تقدمك</div><div class="m">مستواك، نسبة إنجازك، وأضعف الدروس</div></div><div class="go">افتح ←</div></a></div>'
   +'<div class="lead" style="margin-top:14px">تقدمك ودرجاتك محفوظة على جهازك إنت بس — مفيش حساب، مفيش سيرفر، ومفيش أي بيانات بتطلع من المتصفح. لو مسحت بيانات المتصفح أو فتحت من جهاز تاني هتبدأ من الأول.</div>'
   +'<div class="foot">المصدر: كتاب الطالب — '+esc(S.book)+' (٩٣ صفحة). الشرح بالمصري من عندنا، والأسئلة من الكتاب نفسه بأرقام صفحاتها.</div>'
   +'</div>';
+}
+/* ---------- لوحة تقدم الطالب ---------- */
+function dashStats(){
+ var p=load(),lessons=[],units=[],S1=0,N1=0;
+ ALL.forEach(function(l){
+  var b=(p.l||{})[l.id];
+  if(b&&b.n){lessons.push({id:l.id,title:l.title,p:pc(b),b:b});S1+=b.s;N1+=b.n;}
+ });
+ UNITS.forEach(function(u){
+  var b=(p.u||{})[u.id];
+  if(b&&b.n){units.push({id:u.id,n:u.n,title:u.title,p:pc(b),b:b});S1+=b.s;N1+=b.n;}
+ });
+ var oldN=0,oldS=0;
+ try{
+  var H=JSON.parse(localStorage.getItem('exam.history.v1')||'[]');
+  if(H&&H.length){H.forEach(function(run){(run.rows||[]).forEach(function(r){
+   if(r.o===null||r.o===undefined)return;oldN++;if(r.o)oldS++;});});}
+ }catch(e){}
+ return {lessons:lessons,units:units,s:S1+oldS,n:N1+oldN,oldN:oldN};
+}
+function dbar(p,cls){
+ return '<div class="dbarwrap'+(cls?' '+cls:'')+'"><i style="width:'+Math.max(2,Math.min(100,p))+'%"></i></div>';
+}
+function dashView(){
+ var d=dashStats(),o='';
+ var all=d.n?Math.round(d.s/d.n*100):0;
+ o+='<div class="lhead"><h1>لوحة تقدمك</h1><div class="lterm">الترم الأول ٢٠٢٦/٢٠٢٧</div>'
+  +'<div class="chips"><span>'+ar(d.lessons.length)+' من '+ar(ALL.length)+' درس</span><span>'+ar(d.n)+' سؤال</span><span>النجاح من '+ar(PASS)+'٪</span></div></div>';
+ o+='<div class="body" style="max-width:960px;margin:0 auto;padding:14px 12px 0">';
+ if(!d.n){
+  o+='<div class="card dashcard"><div class="k">مستواك دلوقتي</div>'
+   +'<div class="dempty">لسه مفيش إجابات محفوظة على الجهاز ده. اعمل امتحان الأول، وبعدها الصفحة دي هتقولك مستواك وإيه اللي محتاج تطوّره.</div>'
+   +'<a class="dstart" href="#/l/'+ALL[0].id+'/quiz">ابدأ امتحان</a>'
+   +'<div class="dfoot">مفيش أي رقم هنا بيتكتب من غير إجابات حقيقية.</div></div>';
+ }else if(d.n<15){
+  o+='<div class="card dashcard"><div class="k">مستواك دلوقتي</div><div class="dhead"><span class="dlevel warn">لسه مش كفاية</span></div>'
+   +'<div class="dsub">جاوبت '+ar(d.n)+' سؤال بس. محتاجين '+ar(15)+' سؤال على الأقل عشان نقولك مستواك بثقة، فاضل '+ar(15-d.n)+'.</div>'
+   +'<div class="dsub muted">نسبة مبدئية من '+ar(d.n)+' سؤال: '+ar(all)+'٪ — مش مستوى، دي حسبة على كام سؤال.</div>'
+   +'<a class="dstart" href="#/l/'+ALL[0].id+'/quiz">امتحان كمان</a></div>';
+ }else{
+  var band=all<50?{t:'محتاج شغل على الأساسيات',c:'warn'}:all<75?{t:'في الطريق',c:'mid'}:all<90?{t:'مستوى كويس',c:'good'}:{t:'مستوى قوي',c:'top'};
+  o+='<div class="card dashcard"><div class="k">مستواك دلوقتي</div><div class="dhead"><span class="dlevel '+band.c+'">'+band.t+'</span><span class="dbig">'+ar(all)+'٪</span></div>'
+   +dbar(all,band.c)
+   +'<div class="dsub">'+ar(d.s)+' صح من '+ar(d.n)+' سؤال في اختبارات الدروس والوحدات'+(d.oldN?'، ومعاهم '+ar(d.oldN)+' إجابة من امتحانات قديمة محفوظة على الجهاز':'')+'.</div>'
+   +'<div class="dfoot">المستوى محسوب من أحسن نتيجة محفوظة لكل درس ووحدة على الجهاز ده.</div></div>';
+ }
+ o+='<div class="card dashcard"><div class="k">نسبة الإنجاز</div>'
+  +'<div class="dhead"><span class="dbig">'+ar(d.lessons.length)+'</span><span class="dsub" style="margin:0">من '+ar(ALL.length)+' درس خلصت اختباره</span></div>'
+  +dbar(ALL.length?Math.round(d.lessons.length/ALL.length*100):0)
+  +'<div class="dfoot">الدرس بيتحسب لما تحل اختباره ولو مرة.</div></div>';
+ if(d.units.length){
+  o+='<div class="card dashcard"><div class="k">بالمهارة والوحدة — الوحدات</div>';
+  d.units.forEach(function(u){
+   var cls=u.p<50?'warn':u.p<75?'mid':'good';
+   o+='<div class="drow"><div class="dinfo"><div class="dname">الوحدة '+WORDS[u.n]+' — '+esc(u.title)+'</div>'
+    +'<div class="dmeta">'+ar(u.b.s)+' من '+ar(u.b.n)+' صح · '+ar(u.p)+'٪</div></div>'
+    +'<a class="dstart" href="#/u/'+u.id+'">امتحان الوحدة</a>'+dbar(u.p,cls)+'</div>';
+  });
+  o+='</div>';
+ }
+ var weak=d.lessons.filter(function(x){return x.p<PASS;}).sort(function(a,b){return a.p-b.p;}).slice(0,5);
+ if(weak.length){
+  o+='<div class="card dashcard"><div class="k">محتاج تشتغل على</div>';
+  weak.forEach(function(x){
+   o+='<div class="drow"><div class="dinfo"><div class="dname">'+esc(x.title)+'</div>'
+    +'<div class="dmeta">'+ar(x.b.s)+' من '+ar(x.b.n)+' صح · '+ar(x.p)+'٪</div></div>'
+    +'<a class="dstart" href="#/l/'+x.id+'/quiz">امتحان الدرس</a>'+dbar(x.p,x.p<50?'warn':'mid')+'</div>';
+  });
+  o+='</div>';
+ }
+ if(d.lessons.length){
+  var strong=d.lessons.slice().sort(function(a,b){return b.p-a.p;}).slice(0,3);
+  o+='<div class="card dashcard"><div class="k">أقوى الدروس</div>';
+  strong.forEach(function(x){
+   o+='<div class="drow"><div class="dinfo"><div class="dname">'+esc(x.title)+'</div>'
+    +'<div class="dmeta">'+ar(x.b.s)+' من '+ar(x.b.n)+' صح · '+ar(x.p)+'٪</div></div>'+dbar(x.p,'good')+'</div>';
+  });
+  o+='</div>';
+ }
+ o+='<div class="card dashcard"><div class="k">التقدم على الجهاز</div>'
+  +'<div class="dsub">كل ده محفوظ في المتصفح على الجهاز ده بس — مفيش حساب ولا سيرفر. '
+  +'<button class="dstart" data-act="reset" style="border:0;margin-top:10px">مسح التقدم</button></div></div>';
+ o+='</div>';
+ return o;
 }
 function videoPanel(l){
  if(l.video){
@@ -326,6 +413,8 @@ function render(){
   m.innerHTML=adaptiveView();
  }else if(parts[0]==='t'&&parts[1]==='custom'){
   m.innerHTML=customView();
+ }else if(parts[0]==='p'){
+  m.innerHTML=dashView();
  }else{
   m.innerHTML=homeView();
  }
