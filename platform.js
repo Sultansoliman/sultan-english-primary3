@@ -12,6 +12,16 @@
   'use strict';
 
   var HUB = 'https://sultansoliman.github.io/';
+
+  var ICO = {
+    bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/>' +
+      '<circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>',
+    exam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13.5l2.2 2.2L15.5 11"/></svg>',
+    prog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M5 20v-5M11 20V9M17 20V4"/><path d="M3 20h18"/></svg>'
+  };
   var GRADE = 'g3';
 
   var GRADES = [
@@ -40,6 +50,7 @@
   var isIndex = (here === '' || here === 'index.html');
   var onBank = here === 'bank.html';
   var onExam = here === 'exam.html';
+  var onProg = isIndex && /^#\/p\b/.test(location.hash);
 
   var CSS = [
     ':root{--plat-h:46px;--fs:1;--ab:0px}',
@@ -54,6 +65,8 @@
     '.pb-mark{width:32px;height:32px;border-radius:50%;background:#0f5c56;display:grid;place-items:center;flex:none}',
     '.pb-mark svg{width:24px;height:22px;display:block}',
     '.pb-nav{margin-inline-start:auto;display:flex;gap:6px;flex:none}',
+    '.pb-btn{display:inline-flex;align-items:center;gap:5px}',
+    '.pb-btn svg{width:15px;height:15px;flex:none}',
     '.pb-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #ffffff33;background:#ffffff1f;',
     'color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;line-height:1;',
     'cursor:pointer;white-space:nowrap}',
@@ -61,6 +74,13 @@
     '.pb-btn.on{background:#F8F5EC;color:#075A5C;border-color:#F8F5EC}',
     '.pb-menu{display:inline-flex}',
     '@media(min-width:900px){.pb-menu{display:none}}',
+    '@media(max-width:430px){',
+    ' .pb-nav{gap:4px}',
+    ' .pb-btn{padding:7px 9px;font-size:12px;gap:4px}',
+    ' .pb-btn svg{width:13px;height:13px}',
+    ' .pb-mark{width:28px;height:28px}',
+    ' .pb-mark svg{width:21px;height:19px}',
+    '}',
     /* قائمة المنهج: اختيار الصف + حجم الخط */
     '.pb-extras{position:sticky;top:0;z-index:3;background:#fff;margin:0;padding:10px 12px 11px;border-bottom:1px solid #E2E8F0}',
     '.side .shead{position:sticky;top:0;z-index:4;background:#fff}',
@@ -123,8 +143,9 @@
     '</a>' +
     '<nav class="pb-nav" aria-label="التنقل">' +
       menu +
-      '<a class="pb-btn' + (onBank ? ' on' : '') + '" href="bank.html"' + (onBank ? ' aria-current="page"' : '') + '>البنك</a>' +
-      '<a class="pb-btn' + (onExam ? ' on' : '') + '" href="exam.html"' + (onExam ? ' aria-current="page"' : '') + '>الامتحان</a>' +
+      '<a class="pb-btn' + (onBank ? ' on' : '') + '" href="bank.html"' + (onBank ? ' aria-current="page"' : '') + '>' + ICO.bank + '<span>البنك</span></a>' +
+      '<a class="pb-btn' + (onExam ? ' on' : '') + '" href="exam.html"' + (onExam ? ' aria-current="page"' : '') + '>' + ICO.exam + '<span>الامتحان</span></a>' +
+      '<a class="pb-btn' + (onProg ? ' on' : '') + '" href="index.html#/p"' + (onProg ? ' aria-current="page"' : '') + '>' + ICO.prog + '<span>تقدمي</span></a>' +
     '</nav>';
 
   var body = document.body;

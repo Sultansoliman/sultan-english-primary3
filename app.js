@@ -215,11 +215,23 @@ function dashStats(){
  var p=load(),lessons=[],units=[],S1=0,N1=0;
  ALL.forEach(function(l){
   var b=(p.l||{})[l.id];
-  if(b&&b.n){lessons.push({id:l.id,title:l.title,p:pc(b),b:b});S1+=b.s;N1+=b.n;}
+  if(!b||!b.n)return;
+  var cur=Math.min(8,poolLesson(l).length);
+  if(!cur)return;
+  var p0=Math.max(0,Math.min(100,Math.round(b.s/b.n*100)));
+  var s=Math.min(cur,Math.round(p0*cur/100));
+  lessons.push({id:l.id,title:l.title,p:p0,b:{s:s,n:cur,a:b.a||1}});
+  S1+=s;N1+=cur;
  });
  UNITS.forEach(function(u){
   var b=(p.u||{})[u.id];
-  if(b&&b.n){units.push({id:u.id,n:u.n,title:u.title,p:pc(b),b:b});S1+=b.s;N1+=b.n;}
+  if(!b||!b.n)return;
+  var cur=Math.min(20,poolUnit(u.n).length);
+  if(!cur)return;
+  var p0=Math.max(0,Math.min(100,Math.round(b.s/b.n*100)));
+  var s=Math.min(cur,Math.round(p0*cur/100));
+  units.push({id:u.id,n:u.n,title:u.title,p:p0,b:{s:s,n:cur,a:b.a||1}});
+  S1+=s;N1+=cur;
  });
  var oldN=0,oldS=0;
  try{
@@ -230,7 +242,8 @@ function dashStats(){
  return {lessons:lessons,units:units,s:S1+oldS,n:N1+oldN,oldN:oldN};
 }
 function dbar(p,cls){
- return '<div class="dbarwrap'+(cls?' '+cls:'')+'"><i style="width:'+Math.max(2,Math.min(100,p))+'%"></i></div>';
+ var w=Math.max(0,Math.min(100,+p||0));
+ return '<div class="dbarwrap'+(cls?' '+cls:'')+'"><i style="width:'+(w>0?Math.max(2,w):0)+'%"></i></div>';
 }
 function dashView(){
  var d=dashStats(),o='';
@@ -255,10 +268,11 @@ function dashView(){
    +'<div class="dsub">'+ar(d.s)+' صح من '+ar(d.n)+' سؤال في اختبارات الدروس والوحدات'+(d.oldN?'، ومعاهم '+ar(d.oldN)+' إجابة من امتحانات قديمة محفوظة على الجهاز':'')+'.</div>'
    +'<div class="dfoot">المستوى محسوب من أحسن نتيجة محفوظة لكل درس ووحدة على الجهاز ده.</div></div>';
  }
+ var ddone=d.lessons.length,dpct=ALL.length?Math.round(ddone/ALL.length*100):0;
  o+='<div class="card dashcard"><div class="k">نسبة الإنجاز</div>'
-  +'<div class="dhead"><span class="dbig">'+ar(d.lessons.length)+'</span><span class="dsub" style="margin:0">من '+ar(ALL.length)+' درس خلصت اختباره</span></div>'
-  +dbar(ALL.length?Math.round(d.lessons.length/ALL.length*100):0)
-  +'<div class="dfoot">الدرس بيتحسب لما تحل اختباره ولو مرة.</div></div>';
+  +'<div class="dhead"><span class="dbig">'+ar(dpct)+'٪</span><span class="dsub" style="margin:0">'+ar(ddone)+' من '+ar(ALL.length)+' درس خلصت اختباره</span></div>'
+  +dbar(dpct,ddone?'good':'')
+  +'<div class="dfoot">'+(ALL.length&&ddone>=ALL.length?'خلصت كل دروس المنهج، تمام كده.':'الدرس بيتحسب لما تحل اختباره ولو مرة.')+'</div></div>';
  if(d.units.length){
   o+='<div class="card dashcard"><div class="k">بالمهارة والوحدة — الوحدات</div>';
   d.units.forEach(function(u){
